@@ -127,6 +127,15 @@ ul {{ margin: 0.5mm 0 0; padding-left: 4mm; }}
 
 # ---------- карточки ----------
 
+def fit(html_text, n_chars, base_pt, capacity):
+    """Уменьшает шрифт длинного текста, чтобы он поместился на карточке 100 × 37 мм.
+    capacity — сколько знаков помещается при base_pt; площадь текста растёт как квадрат кегля."""
+    if n_chars <= capacity:
+        return html_text
+    pt = max(base_pt * 0.45, base_pt * (capacity / n_chars) ** 0.5)
+    return f'<span style="font-size:{pt:.1f}pt;line-height:1.12">{html_text}</span>'
+
+
 def cards(data, flats):
     els = {e["id"]: e for e in data["elements"]}
     forms = list(flats)
@@ -136,6 +145,7 @@ def cards(data, flats):
     for e in data["elements"]:
         front_form = "lat" if e.get("lat") else "rus"
         back_form = OTHER[front_form]
+        front_text = e[front_form]
         codes, anchor = [], ""
         for form in forms:
             code = flats[form]["leafOf"].get(e["id"])
@@ -143,11 +153,12 @@ def cards(data, flats):
                 codes.append(tag(form, code))
                 leaf = next(n for n in flats[form]["nodes"] if n["code"] == code)
                 anchor = anchor or leaf["anchor"]
-        back = escape(e.get("def", ""))
+        back = fit(escape(e.get("def", "")), len(e.get("def", "")), 11, 150)
         if codes:
             line = " · ".join(codes) + (f" — {anchor}" if anchor else "")
-            back += f'<div style="font-size:9.5pt;color:#555;margin-top:1mm">{escape(line)}</div>'
-        out.append({"front": escape(e[front_form]), "back_title": e.get(back_form) or e[front_form],
+            back += f'<div style="font-size:9pt;color:#555;margin-top:1mm">{escape(line)}</div>'
+        # без второго языка оборот не повторяет лицевую сторону: там только определение
+        out.append({"front": fit(escape(front_text), len(front_text), 19, 60), "back_title": e.get(back_form) or None,
                     "color": EOSIN, "back": back})
     for form in forms:
         if merged and form == "rus":
@@ -158,9 +169,10 @@ def cards(data, flats):
         for n in flat["nodes"]:
             t = tag(form, n["code"]) + (f' / {tag("rus", n["code"])}' if merged else "")
             if n["leaf"]:
-                back = escape(", ".join(els[i][form] for i in n["items"]))
+                names = "; ".join(els[i][form] for i in n["items"])
                 if merged:
-                    back += "<br>" + escape(", ".join(els[i]["rus"] for i in n["items"]))
+                    names += " / " + "; ".join(els[i]["rus"] for i in n["items"])
+                back = fit(escape(names), len(names), 11, 170)
                 front = (f'{t}<span {small}>{escape(path_text(flat, n["code"]))}'
                          f'<br>{n["count"]} {M.plural(n["count"], "термин", "термина", "терминов")} — какие?</span>')
                 out.append({"front": front, "back_title": n["anchor"] or n["label"], "color": HEMA, "back": back})
