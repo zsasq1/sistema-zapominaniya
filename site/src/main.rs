@@ -299,6 +299,18 @@ enum Mode {
     Cards,
 }
 
+impl Mode {
+    fn index(self) -> usize {
+        match self {
+            Mode::Map => 0,
+            Mode::Recall => 1,
+            Mode::Cards => 2,
+        }
+    }
+}
+
+const MODES: [(Mode, &str); 3] = [(Mode::Map, "Карта"), (Mode::Recall, "Вспомнить"), (Mode::Cards, "Карточки")];
+
 fn hash_now() -> String {
     web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default()
 }
@@ -329,6 +341,48 @@ fn set_title(t: &str) {
     }
 }
 
+fn reduced_motion() -> bool {
+    web_sys::window()
+        .and_then(|w| w.match_media("(prefers-reduced-motion: reduce)").ok().flatten())
+        .is_some_and(|m| m.matches())
+}
+
+/// После перехода на другую тему фокус — на заголовок (для чтения с экрана и клавиатуры).
+fn focus_heading() {
+    request_animation_frame(|| {
+        if let Some(h) = web_sys::window()
+            .and_then(|w| w.document())
+            .and_then(|d| d.query_selector(".title h1").ok().flatten())
+            .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+        {
+            let _ = h.focus();
+        }
+    });
+}
+
+// ---------- значки (контуры в стиле Lucide, 24×24) ----------
+
+const I_CHEVRON: &[&str] = &["m9 18 6-6-6-6"];
+const I_BACK: &[&str] = &["m12 19-7-7 7-7", "M19 12H5"];
+const I_CHECK: &[&str] = &["M20 6 9 17l-5-5"];
+const I_X: &[&str] = &["M18 6 6 18", "m6 6 12 12"];
+const I_FILE: &[&str] = &["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4"];
+const I_RESET: &[&str] = &["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5"];
+const I_EXPAND: &[&str] = &["m7 15 5 5 5-5", "m7 9 5-5 5 5"];
+const I_COLLAPSE: &[&str] = &["m7 20 5-5 5 5", "m7 4 5 5 5-5"];
+const I_EYE: &[&str] = &[
+    "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+    "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+];
+
+fn icon(paths: &'static [&'static str]) -> impl IntoView {
+    view! {
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {paths.iter().map(|d| view! { <path d=*d /> }).collect_view()}
+        </svg>
+    }
+}
+
 #[component]
 fn App() -> impl IntoView {
     let hash = RwSignal::new(hash_now());
@@ -336,12 +390,17 @@ fn App() -> impl IntoView {
     std::mem::forget(handle);
     let slug = Memo::new(move |_| parse_route(&hash.get()).0);
     let mode = Memo::new(move |_| parse_route(&hash.get()).1);
-    Effect::new(move |_| {
-        slug.track();
-        mode.track();
-        if let Some(w) = web_sys::window() {
-            w.scroll_to_with_x_and_y(0.0, 0.0);
+    Effect::new(move |prev: Option<String>| {
+        let s = slug.get();
+        if prev.is_some() {
+            if let Some(w) = web_sys::window() {
+                w.scroll_to_with_x_and_y(0.0, 0.0);
+            }
+            if !s.is_empty() {
+                focus_heading();
+            }
         }
+        s
     });
     move || {
         let s = slug.get();
@@ -368,8 +427,13 @@ fn Home() -> impl IntoView {
                 <p class="eyebrow">"Система запоминания"</p>
                 <h1>"Карты знаний"</h1>
                 <p class="lead">
-                    "Каждая тема — дерево. Оно раскрывается слева направо: нажмите на группу, и справа появятся её 2–3 ветки, а в конце — сами термины. Правила проверены на всех терминах, исключений нет."
+                    "Каждая тема — дерево. Нажмите на группу, и справа раскроются её 2–3 ветки, а в конце — сами термины. Правила проверены на всех терминах, исключений нет."
                 </p>
+                <ol class="how">
+                    <li><b>"Карта"</b>"открываете группы слева направо и видите, как устроена тема"</li>
+                    <li><b>"Вспомнить"</b>"термины скрыты: вспоминаете, открываете и отмечаете себя"</li>
+                    <li><b>"Карточки"</b>"повторение: то, что не знали, выпадает чаще"</li>
+                </ol>
             </header>
             <main class="topics">{topics().iter().map(topic_card).collect_view()}</main>
             <footer class="foot">"Отметки «не знал» сохраняются в этом браузере."</footer>
@@ -380,6 +444,7 @@ fn Home() -> impl IntoView {
 fn topic_card(t: &'static Topic) -> impl IntoView {
     let tv = &t.trees[0];
     let f = tv.tree.formula.clone().unwrap_or_default();
+    let weak = load_errors(&t.slug).len();
     let meta = format!(
         "{} · {} · глубина {}",
         plural(t.els.len(), "термин", "термина", "терминов"),
@@ -389,12 +454,15 @@ fn topic_card(t: &'static Topic) -> impl IntoView {
     view! {
         <article class="topic">
             <h2><a href=mode_href(&t.slug, Mode::Map)>{t.title.clone()}</a></h2>
-            <p class="meta">{meta}</p>
+            <p class="meta">
+                {meta}
+                {(weak > 0).then(|| view! { <span class="chip weak">{format!("слабых: {weak}")}</span> })}
+            </p>
             {f.phrase.map(|p| view! { <p class="phrase">{p}</p> })}
             <div class="links">
-                <a class="btn primary" href=mode_href(&t.slug, Mode::Map)>"Открыть карту"</a>
-                <a class="btn" href=format!("{}/shpargalka.pdf", t.slug) target="_blank">"Шпаргалка A4"</a>
-                <a class="btn" href=format!("{}/kartochki.pdf", t.slug) target="_blank">"Карточки для печати"</a>
+                <a class="btn primary" href=mode_href(&t.slug, Mode::Map)>"Открыть карту" {icon(I_CHEVRON)}</a>
+                <a class="btn ghost" href=format!("{}/shpargalka.pdf", t.slug) target="_blank">{icon(I_FILE)} "Шпаргалка A4"</a>
+                <a class="btn ghost" href=format!("{}/kartochki.pdf", t.slug) target="_blank">{icon(I_FILE)} "Карточки для печати"</a>
             </div>
         </article>
     }
@@ -410,6 +478,8 @@ struct Ctx {
     open: RwSignal<HashSet<String>>,
     active: RwSignal<Option<String>>,
     revealed: RwSignal<HashSet<String>>,
+    /// отметки текущей проверки «Вспомнить»: id → вспомнил ли
+    judged: RwSignal<HashMap<String, bool>>,
     errors: RwSignal<HashMap<String, u32>>,
 }
 
@@ -422,18 +492,35 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         open: RwSignal::new(HashSet::from([String::new()])),
         active: RwSignal::new(None),
         revealed: RwSignal::new(HashSet::new()),
+        judged: RwSignal::new(HashMap::new()),
         errors: RwSignal::new(load_errors(&topic.slug)),
     };
     Effect::new(move |_| ctx.errors.with(|e| save_errors(&topic.slug, e)));
     Effect::new(move |_| {
         mode.track();
         ctx.revealed.set(HashSet::new());
+        ctx.judged.set(HashMap::new());
         ctx.active.set(None);
     });
+
+    // вкладки режимов: активная подсвечивается копией ряда, которую открывает clip-path
     let slug = topic.slug.clone();
-    let tab = move |m: Mode, text: &'static str| {
-        view! { <a class="tab" class:on=move || mode.get() == m href=mode_href(&slug, m)>{text}</a> }
+    let links = MODES
+        .iter()
+        .map(|&(m, text)| {
+            view! {
+                <a class="tab" href=mode_href(&slug, m) aria-current=move || (mode.get() == m).then_some("page")>
+                    {text}
+                </a>
+            }
+        })
+        .collect_view();
+    let copy = MODES.iter().map(|&(_, text)| view! { <span class="tab">{text}</span> }).collect_view();
+    let clip = move || {
+        let i = mode.get().index() as f64;
+        format!("clip-path: inset(0 {:.3}% 0 {:.3}% round 9px)", (2.0 - i) * 100.0 / 3.0, i * 100.0 / 3.0)
     };
+
     let langs = (topic.trees.len() > 1).then(|| {
         view! {
             <div class="seg" role="group" aria-label="Язык терминов">
@@ -443,7 +530,7 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
                     .enumerate()
                     .map(|(i, t)| {
                         view! {
-                            <button class:on=move || ctx.form.get() == i on:click=move |_| ctx.form.set(i)>
+                            <button class:on=move || ctx.form.get() == i aria-pressed=move || (ctx.form.get() == i).to_string() on:click=move |_| ctx.form.set(i)>
                                 {form_name(&t.form)}
                             </button>
                         }
@@ -473,9 +560,9 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
     let is_cards = Memo::new(move |_| mode.get() == Mode::Cards);
     let body = move || {
         if is_cards.get() {
-            view! { <Cards ctx=ctx /> }.into_any()
+            view! { <div class="swap"><Cards ctx=ctx /></div> }.into_any()
         } else {
-            map_view(ctx).into_any()
+            view! { <div class="swap">{map_view(ctx)}</div> }.into_any()
         }
     };
     let sub = format!(
@@ -486,22 +573,25 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
     view! {
         <div class="page">
             <header class="bar">
-                <a class="back" href="#/">"← Все темы"</a>
+                <a class="back" href="#/">{icon(I_BACK)} "Все темы"</a>
                 <div class="title">
-                    <h1>{topic.title.clone()}</h1>
+                    <h1 tabindex="-1">{topic.title.clone()}</h1>
                     <p class="sub">{sub}</p>
                 </div>
-                <div class="controls">
-                    <nav class="tabs" aria-label="Режим">
-                        {tab(Mode::Map, "Карта")}
-                        {tab(Mode::Recall, "Вспомнить")}
-                        {tab(Mode::Cards, "Карточки")}
-                    </nav>
-                    {langs}
+                <div class="pdfs">
+                    <a class="btn small ghost" href=format!("{}/shpargalka.pdf", topic.slug) target="_blank">{icon(I_FILE)} "Шпаргалка"</a>
+                    <a class="btn small ghost" href=format!("{}/kartochki.pdf", topic.slug) target="_blank">{icon(I_FILE)} "Карточки PDF"</a>
                 </div>
             </header>
+            <div class="modebar">
+                <nav class="tabs" aria-label="Режим">
+                    <div class="tabs-row">{links}</div>
+                    <div class="tabs-row tabs-on" aria-hidden="true" style=clip>{copy}</div>
+                </nav>
+                {langs}
+            </div>
             {formula}
-            {body}
+            <main>{body}</main>
         </div>
     }
 }
@@ -510,25 +600,68 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
 
 fn map_view(ctx: Ctx) -> impl IntoView {
     let topic = ctx.topic;
+    let total = topic.els.len();
+    let recall = Memo::new(move |_| ctx.mode.get() == Mode::Recall);
     let expand_all = move |_| {
         let mut s = HashSet::new();
         all_codes(&topic.trees[ctx.form.get_untracked()].tree.root, "", &mut s);
         ctx.open.set(s);
     };
     let collapse = move |_| ctx.open.set(HashSet::from([String::new()]));
+    let stats = Memo::new(move |_| ctx.judged.with(|j| (j.len(), j.values().filter(|v| **v).count())));
+    let restart = move |_| {
+        ctx.judged.set(HashMap::new());
+        ctx.revealed.set(HashSet::new());
+        ctx.active.set(None);
+    };
     let hint = move || {
-        if ctx.mode.get() == Mode::Recall {
-            "Термины скрыты. Откройте группу, вспомните термины и нажмите «?», чтобы проверить себя."
+        if recall.get() {
+            "Термины скрыты. Откройте группу, вспомните её термины и нажмите «?», чтобы проверить себя."
         } else {
             "Нажмите на группу — справа раскроются её ветки. Нажмите на термин — появится описание."
         }
     };
+    let progress = move || {
+        recall.get().then(|| {
+            view! {
+                <div class="progress-row">
+                    <div
+                        class="progress"
+                        role="progressbar"
+                        aria-label="Отмечено терминов"
+                        aria-valuemin="0"
+                        aria-valuemax=total.to_string()
+                        aria-valuenow=move || stats.get().0.to_string()
+                    >
+                        <div
+                            class="fill"
+                            style=move || format!("transform: scaleX({:.4})", stats.get().0 as f64 / total.max(1) as f64)
+                        ></div>
+                    </div>
+                    <span class="pstat" aria-live="polite">
+                        {move || {
+                            let (n, ok) = stats.get();
+                            format!("Отмечено {n} из {total} · вспомнили {ok}")
+                        }}
+                    </span>
+                    <button class="btn small" on:click=restart>{icon(I_RESET)} "Заново"</button>
+                </div>
+            }
+        })
+    };
     view! {
         <div class="tools">
-            <button class="btn small" on:click=expand_all>"Раскрыть всё"</button>
-            <button class="btn small" on:click=collapse>"Свернуть"</button>
-            <span class="hint">{hint}</span>
+            <button class="btn small" on:click=expand_all>{icon(I_EXPAND)} "Раскрыть всё"</button>
+            <button class="btn small" on:click=collapse>{icon(I_COLLAPSE)} "Свернуть"</button>
+            <span class="legend">
+                <span class="sw inner" aria-hidden="true"></span>
+                "делится дальше"
+                <span class="sw leaf" aria-hidden="true"></span>
+                "конечная группа"
+            </span>
         </div>
+        {progress}
+        <p class="hint">{hint}</p>
         <div class="map">
             {move || {
                 let f = ctx.form.get();
@@ -553,7 +686,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
                 opened = true;
             }
         });
-        // после открытия ветки прокручиваются в видимую часть карты; на телефоне — к левому краю экрана
+        // открытые ветки прокручиваются в видимую часть карты; на телефоне — к левому краю экрана
         if opened && !key2.is_empty() {
             if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
                 request_animation_frame(move || {
@@ -564,7 +697,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
                     let target = el.next_element_sibling().unwrap_or(el);
                     let pos = if narrow { web_sys::ScrollLogicalPosition::Start } else { web_sys::ScrollLogicalPosition::Nearest };
                     let opts = web_sys::ScrollIntoViewOptions::new();
-                    opts.set_behavior(web_sys::ScrollBehavior::Smooth);
+                    opts.set_behavior(if reduced_motion() { web_sys::ScrollBehavior::Auto } else { web_sys::ScrollBehavior::Smooth });
                     opts.set_block(pos);
                     opts.set_inline(pos);
                     target.scroll_into_view_with_scroll_into_view_options(&opts);
@@ -602,7 +735,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
             })}
             <span class="foot-row">
                 <span class="tag">{tag}</span>
-                <span class="chev" aria-hidden="true">{move || if is_open.get() { "‹" } else { "›" }}</span>
+                <span class="chev">{icon(I_CHEVRON)}</span>
             </span>
         </button>
     };
@@ -646,6 +779,10 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
         let id = id.clone();
         Memo::new(move |_| ctx.active.with(|a| a.as_deref() == Some(id.as_str())))
     };
+    let judged = {
+        let id = id.clone();
+        Memo::new(move |_| ctx.judged.with(|j| j.get(&id).copied()))
+    };
     let errs = {
         let id = id.clone();
         Memo::new(move |_| ctx.errors.with(|e| e.get(&id).copied().unwrap_or(0)))
@@ -673,27 +810,53 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
         } else {
             let o = other.clone();
             view! {
-                <span class="tmain">{main.clone()}</span>
+                <span class="tmain">
+                    {move || judged.get().map(|k| view! { <span class=if k { "st got" } else { "st missed" }>{icon(if k { I_CHECK } else { I_X })}</span> })}
+                    {main.clone()}
+                </span>
                 {(!o.is_empty()).then(|| view! { <span class="tother">{o}</span> })}
             }
             .into_any()
         }
     };
     let judge = move || {
-        (ctx.mode.get() == Mode::Recall && !hidden.get()).then(|| {
+        let show = ctx.mode.get() == Mode::Recall && !hidden.get() && (active.get() || judged.get().is_none());
+        show.then(|| {
             let (a, b) = (id.clone(), id.clone());
+            let set = move |id: &str, knew: bool| {
+                let prev = ctx.judged.with_untracked(|j| j.get(id).copied());
+                if prev != Some(knew) {
+                    mark(ctx.errors, id, knew);
+                }
+                ctx.judged.update(|j| {
+                    j.insert(id.to_string(), knew);
+                });
+                ctx.active.set(None);
+            };
             view! {
                 <div class="judge">
-                    <button class="ok" on:click=move |_| { mark(ctx.errors, &a, true); ctx.active.set(None); }>"✓ вспомнил"</button>
-                    <button class="no" on:click=move |_| { mark(ctx.errors, &b, false); ctx.active.set(None); }>"✗ не вспомнил"</button>
+                    <button class="ok" aria-pressed=move || (judged.get() == Some(true)).to_string() on:click=move |_| set(&a, true)>
+                        {icon(I_CHECK)} "вспомнил"
+                    </button>
+                    <button class="no" aria-pressed=move || (judged.get() == Some(false)).to_string() on:click=move |_| set(&b, false)>
+                        {icon(I_X)} "нет"
+                    </button>
                 </div>
             }
         })
     };
     view! {
         <div class="row">
-            <div class="term" class:hidden=move || hidden.get() class:weakterm=move || { errs.get() > 0 }>
-                <button class="term-btn" on:click=click>{face}</button>
+            <div
+                class="term"
+                class:hidden=move || hidden.get()
+                class:weakterm=move || { errs.get() > 0 && judged.get().is_none() }
+                class:got=move || judged.get() == Some(true)
+                class:missed=move || judged.get() == Some(false)
+            >
+                <button class="term-btn" on:click=click aria-expanded=move || (active.get() && !hidden.get()).to_string()>
+                    {face}
+                </button>
                 {move || (active.get() && !hidden.get() && !el.def.is_empty()).then(|| view! { <div class="def">{el.def.clone()}</div> })}
                 {judge}
             </div>
@@ -719,6 +882,31 @@ fn Cards(ctx: Ctx) -> impl IntoView {
         shown.set(false);
         cur.set(pick(topic, &ctx.errors.get_untracked(), Some(i)));
     };
+    // клавиши: пробел — показать ответ, ← / 1 — не знал, → / 2 — знал
+    let keys = window_event_listener(leptos::ev::keydown, move |ev| {
+        if ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+            return;
+        }
+        let on_control = ev
+            .target()
+            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+            .is_some_and(|e| matches!(e.tag_name().as_str(), "BUTTON" | "A" | "INPUT" | "SUMMARY"));
+        let k = ev.key();
+        if !shown.get_untracked() {
+            if k == " " && !on_control {
+                ev.prevent_default();
+                shown.set(true);
+            }
+        } else if k == "ArrowLeft" || k == "1" {
+            ev.prevent_default();
+            answer(false);
+        } else if k == "ArrowRight" || k == "2" {
+            ev.prevent_default();
+            answer(true);
+        }
+    });
+    on_cleanup(move || keys.remove());
+
     let weak = Memo::new(move |_| ctx.errors.with(|e| e.len()));
     let reset = move |_| {
         let ok = web_sys::window()
@@ -728,18 +916,27 @@ fn Cards(ctx: Ctx) -> impl IntoView {
             ctx.errors.set(HashMap::new());
         }
     };
-    let card = move || {
+    let face = move || {
         let el: &'static El = &topic.els[cur.get()];
-        let tv = &topic.trees[ctx.form.get()];
-        let form = tv.form.clone();
+        let form = topic.trees[ctx.form.get()].form.clone();
         let rev = reverse.get() && !el.def.is_empty();
         let question = if rev { el.def.clone() } else { el.term(&form).to_string() };
         let ask = if rev { "Какой это термин?" } else { "Что это и в какой группе?" };
-        let path = tv.paths.get(&el.id).map(|p| {
-            (format!("{}{}", prefix(&form), p.code), p.labels.join(" → "), p.anchor.clone())
-        });
-        let other = el.other(&form).to_string();
-        let ans = shown.get().then(|| {
+        view! {
+            <div class="flash-face">
+                <p class="flash-kind">{ask}</p>
+                <p class=if rev { "flash-q small" } else { "flash-q" }>{question}</p>
+            </div>
+        }
+    };
+    let ans = move || {
+        shown.get().then(|| {
+            let el: &'static El = &topic.els[cur.get()];
+            let tv = &topic.trees[ctx.form.get()];
+            let form = tv.form.clone();
+            let rev = reverse.get_untracked() && !el.def.is_empty();
+            let other = el.other(&form).to_string();
+            let path = tv.paths.get(&el.id).map(|p| (format!("{}{}", prefix(&form), p.code), p.labels.join(" → "), p.anchor.clone()));
             view! {
                 <div class="flash-a">
                     {if rev {
@@ -767,41 +964,42 @@ fn Cards(ctx: Ctx) -> impl IntoView {
                     })}
                 </div>
             }
-        });
-        view! {
-            <p class="flash-kind">{ask}</p>
-            <p class=if rev { "flash-q small" } else { "flash-q" }>{question}</p>
-            {ans}
-        }
+        })
     };
     let actions = move || {
         if shown.get() {
             view! {
-                <button class="btn no" on:click=move |_| answer(false)>"✗ Не знал"</button>
-                <button class="btn ok" on:click=move |_| answer(true)>"✓ Знал"</button>
+                <button class="btn no" on:click=move |_| answer(false)>{icon(I_X)} "Не знал"</button>
+                <button class="btn ok" on:click=move |_| answer(true)>{icon(I_CHECK)} "Знал"</button>
             }
             .into_any()
         } else {
-            view! { <button class="btn primary" on:click=move |_| shown.set(true)>"Показать ответ"</button> }.into_any()
+            view! { <button class="btn primary" on:click=move |_| shown.set(true)>{icon(I_EYE)} "Показать ответ"</button> }.into_any()
         }
     };
     view! {
         <div class="cards">
             <div class="cards-top">
                 <div class="seg" role="group" aria-label="Направление">
-                    <button class:on=move || !reverse.get() on:click=move |_| { reverse.set(false); shown.set(false); }>
+                    <button class:on=move || !reverse.get() aria-pressed=move || (!reverse.get()).to_string() on:click=move |_| { reverse.set(false); shown.set(false); }>
                         "термин → ответ"
                     </button>
-                    <button class:on=move || reverse.get() on:click=move |_| { reverse.set(true); shown.set(false); }>
+                    <button class:on=move || reverse.get() aria-pressed=move || reverse.get().to_string() on:click=move |_| { reverse.set(true); shown.set(false); }>
                         "описание → термин"
                     </button>
                 </div>
-                <span class="score">
-                    {move || format!("✓ {}   ✗ {}   слабых: {}", right.get(), wrong.get(), weak.get())}
-                </span>
+                <p class="score" aria-live="polite">
+                    <span class="s-ok">{icon(I_CHECK)} {move || right.get()}</span>
+                    <span class="s-no">{icon(I_X)} {move || wrong.get()}</span>
+                    <span>{move || format!("слабых: {}", weak.get())}</span>
+                </p>
             </div>
-            <div class="flash">{card}</div>
+            <div class="flash">
+                {face}
+                {ans}
+            </div>
             <div class="flash-actions">{actions}</div>
+            <p class="keys">"Клавиши: пробел — показать ответ · ← не знал · → знал"</p>
             <p class="cards-foot">
                 "Термины, которые вы не знали, выпадают чаще. "
                 <button class="link" on:click=reset>"Сбросить отметки"</button>
