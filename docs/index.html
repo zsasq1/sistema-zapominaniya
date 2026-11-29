@@ -3,84 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Деревья запоминания</title>
+<title>Карты запоминания</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
-<style>
-/* Одна колонка до 860px: шапка с принципом системы, затем карточки тем. Цвета — окраска гематоксилин–эозин. */
-:root {
-  --bg: #f6f4f9; --surface: #ffffff; --ink: #1e1a2b; --muted: #675f7a; --line: #e2dcea;
-  --hema: #46368a; --hema-soft: #ebe7f6; --eosin: #c2306a; --eosin-soft: #fbe6ee;
-  --f-display: "Unbounded", "Golos Text", system-ui, sans-serif;
-  --f-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #14111b; --surface: #1d1928; --ink: #ece8f5; --muted: #a69cba; --line: #342c45;
-    --hema: #ab9ff2; --hema-soft: #29233f; --eosin: #f27ca8; --eosin-soft: #3b1f2e; color-scheme: dark; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--f-body); }
-.wrap { max-width: 860px; margin: 0 auto; padding-block: 36px 56px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
-.eyebrow { margin: 0; font: 600 11px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--eosin); }
-h1 { margin: 8px 0 10px; font: 700 clamp(26px, 5.4vw, 38px)/1.1 var(--f-display); text-wrap: balance; }
-.lead { margin: 0; max-width: 62ch; color: var(--muted); }
-.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
-.how div { padding: 12px 14px; border-radius: 10px; background: var(--hema-soft); font-size: 14px; }
-.how b { display: block; color: var(--hema); font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
-.list { display: grid; gap: 14px; }
-.topic { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 18px 20px; display: grid; gap: 6px; }
-.topic h2 { margin: 0; font: 600 19px/1.3 var(--f-display); }
-.topic h2 a { color: inherit; text-decoration: none; }
-.topic h2 a:hover { color: var(--hema); }
-.meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.code { margin: 0; font: 600 14px/1.4 var(--f-mono); color: var(--hema); overflow-wrap: anywhere; }
-.phrase { margin: 0; font-style: italic; color: var(--muted); }
-.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.btn { display: inline-block; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; }
-.btn:hover { border-color: var(--hema); }
-.btn.primary { background: var(--hema); border-color: var(--hema); color: var(--surface); }
-a:focus-visible { outline: 2px solid var(--eosin); outline-offset: 2px; }
-.foot { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
-</style>
-</head>
+<link rel="stylesheet" href="./style-96bd7c4fbd45b99e.css" integrity="sha384-VYPiqxH7nz2Tt50aiG9kUZOnVJ1hZXIsT/heXXBIoW0kssZpzpKU7hjnXj10uVe7"/>
+
+<script type="module">
+import init, * as bindings from './karta-d7729cd890c6c0ba.js';
+
+const wasm = await init({ module_or_path: './karta-3d53aa171009156_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+<link rel="modulepreload" href="./karta-d7729cd890c6c0ba.js" crossorigin="anonymous" integrity="sha384-Q5IxweYwL0eJfYFAe4I8unLxmi/ah9zX6X8tpCVYKYuAG4kDQcA8f0CiXNZ6y0qi"><link rel="preload" href="./karta-3d53aa171009156_bg.wasm" crossorigin="anonymous" integrity="sha384-IwTP3CQfQYdSLpYl32GekfYcVCLUY+yJXVANtKTP9skd4WBMKuf/tWSPgyv17oNi" as="fetch" type="application/wasm"></head>
 <body>
-<div class="wrap">
-  <header>
-    <p class="eyebrow">Система запоминания · 2–3 группы</p>
-    <h1>Деревья запоминания</h1>
-    <p class="lead">Каждая тема разбита на 2–3 группы по простым признакам: буква, начало или конец слова, число букв, смысл. Каждое правило проверено на всех терминах, исключений нет. Конечные группы — по 3–5 терминов.</p>
-    <div class="how">
-      <div><b>Дерево</b>правило каждого узла, якорь и образ для группы</div>
-      <div><b>Тренажёр</b>6 типов заданий, повторение по ошибкам</div>
-      <div><b>PDF</b>шпаргалка A4 и карточки для печати с двух сторон</div>
-    </div>
-  </header>
-  <main class="list">
-    <article class="topic">
-  <h2><a href="vozbuditeli-zadachnik/">Возбудители из задачника</a></h2>
-  <p class="meta">32 термина · 8 групп · глубина 3</p>
-  <p class="code">32(13(8(3+5)+5)+14(7(4+3)+7(4+3))+5)</p>
-  <p class="phrase">«Фиолетовые, розовые, невидимки»: фиолетовые — со спорами и без; розовые — кишечные и прочие; невидимки — Циль–Нильсен, внутри клетки, без стенки.</p>
-  <div class="links"><a class="btn primary" href="vozbuditeli-zadachnik/">Дерево и тренажёр</a><a class="btn" href="vozbuditeli-zadachnik/shpargalka.pdf">Шпаргалка A4</a><a class="btn" href="vozbuditeli-zadachnik/kartochki.pdf">Карточки</a></div>
-</article><article class="topic">
-  <h2><a href="immunobiologicheskie-preparaty/">Иммунобиологические препараты</a></h2>
-  <p class="meta">136 терминов · 37 групп · глубина 6</p>
-  <p class="code">136(28(13(5+4+4)+10(3+3+4)+5)+32(15(7(3+4)+8(4+4))+10(4+3+3)+7(3+4))+76(43(13(5+3+5)+6(3+3)+24(10(3+4+3)+14(4+4+6(3+3))))+29(22(4+7(3+4)+11(4+4+3))+7(4+3))+4))</p>
-  <p class="phrase">«Прививают, Лечат, Диагностируют»: в профилактике только вакцины (живые, убитые, анатоксины), в лечении и диагностике — антигены, антитела и другое. Чистый Бык (ЧСТБ) пасётся почти в каждой ветке.</p>
-  <div class="links"><a class="btn primary" href="immunobiologicheskie-preparaty/">Дерево и тренажёр</a><a class="btn" href="immunobiologicheskie-preparaty/shpargalka.pdf">Шпаргалка A4</a><a class="btn" href="immunobiologicheskie-preparaty/kartochki.pdf">Карточки</a></div>
-</article><article class="topic">
-  <h2><a href="kletki-primer/">Клетки крови и тканей</a></h2>
-  <p class="meta">15 терминов · 4 группы · глубина 2</p>
-  <p class="code">15(7(3+4)+8(3+5))</p>
-  <p class="phrase">«Рычащий ЭФфеКт — ТМ на FM, а тихая остео-птаха ест лимон»: Рычащий = есть Р → ЭФХ (-роцит) и ТМ·FM; тихая = без Р → остео-тройка и ЛиМон-ПТАха.</p>
-  <div class="links"><a class="btn primary" href="kletki-primer/">Дерево и тренажёр</a><a class="btn" href="kletki-primer/shpargalka.pdf">Шпаргалка A4</a><a class="btn" href="kletki-primer/kartochki.pdf">Карточки</a></div>
-</article>
-  </main>
-  <footer class="foot">Прогресс тренажёра хранится в браузере на этом устройстве.</footer>
-</div>
+<div id="boot">Загрузка карты…</div>
+<noscript>Для сайта нужен браузер с JavaScript и WebAssembly.</noscript>
 </body>
 </html>

@@ -3,3 +3,6 @@ Icon?
 __pycache__/
 *.pyc
 *_превью.png
+
+site/target/
+site/dist/

@@ -1,0 +1,9 @@
+[build]
+target = "index.html"
+dist = "dist"
+public_url = "./"
+
+[tools]
+# берутся из PATH (cargo install wasm-bindgen-cli --version 0.2.130; brew install binaryen)
+wasm_bindgen = "0.2.130"
+wasm_opt = "version_133"
