@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""PDF для печати: шпаргалка-дерево A4 и двусторонние карточки под принтер пользователя.
+
+    python3 tools/make_pdf.py <тема>/дерево.json
+
+Создаёт рядом с деревом:
+  шпаргалка.pdf          — оба дерева с формулами (односторонняя печать, масштаб 100 %);
+  карточки.pdf           — двусторонние карточки: нечётные страницы — лицевые, чётные — обороты,
+                           обороты уже повёрнуты под принтер пользователя (навык printer);
+  карточки_превью.png    — проверка глазами: слева лицевая сторона, справа оборот.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from html import escape
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import memlib as M  # noqa: E402
+import verify as V  # noqa: E402
+from build_page import flatten  # noqa: E402
+
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+MAKE_CARDS = os.path.expanduser("~/.claude/skills/printer/scripts/make_cards.py")
+PFX = {"lat": "Л", "rus": "Р"}
+NAME = {"lat": "Латынь", "rus": "Русский"}
+OTHER = {"lat": "rus", "rus": "lat"}
+EOSIN, HEMA = "#b0306a", "#3f3180"
+
+
+def tag(form, code):
+    return PFX[form] + (code or "")
+
+
+def path_text(flat, code):
+    by = {n["code"]: n for n in flat["nodes"]}
+    out, c = [], code
+    while c:
+        out.insert(0, by[c]["label"])
+        c = by[c]["parent"]
+    return " → ".join(out) or "все термины"
+
+
+def same_structure(flats):
+    """True, если латинское и русское деревья делят термины одинаково (те же узлы и составы)."""
+    if set(flats) != {"lat", "rus"}:
+        return False
+    a = {n["code"]: sorted(n["items"]) for n in flats["lat"]["nodes"]}
+    b = {n["code"]: sorted(n["items"]) for n in flats["rus"]["nodes"]}
+    return a == b
+
+
+def both(text_lat, text_rus):
+    return text_lat if not text_rus or text_lat == text_rus else f"{text_lat} ({text_rus})"
+
+
+# ---------- шпаргалка ----------
+
+def cheat_html(data, flats):
+    els = {e["id"]: e for e in data["elements"]}
+    parts = []
+    merged = same_structure(flats)
+    rus_by = {n["code"]: n for n in flats["rus"]["nodes"]} if merged else {}
+    for form, flat in flats.items():
+        if merged and form == "rus":
+            continue
+        f = flat["formula"]
+        rows = "".join(f'<tr><th>{k}</th><td class="{c}">{escape(v)}</td></tr>'
+                       for k, v, c in (("Код", f.get("code", ""), "code"), ("Аббревиатура", f.get("abbr", ""), ""),
+                                       ("Фраза", f.get("phrase", ""), "")) if v)
+        nodes = []
+        for n in flat["nodes"]:
+            pad = n["depth"] * 4.5
+            r = rus_by.get(n["code"])
+            label = n["label"] if n["code"] else "все термины"
+            if r and n["code"]:
+                label = both(label, r["label"])
+            code_tag = tag(form, n["code"]) + (f'/{tag("rus", n["code"])}' if r else "")
+            head = (f'<span class="tag">{code_tag}</span> <b>{escape(label)}</b>'
+                    f' <span class="cnt">{n["count"]}</span>')
+            if n["anchor"]:
+                head += f' <span class="anc">· {escape(n["anchor"])}</span>'
+            body = ""
+            if not n["leaf"]:
+                body = f'<div class="rule">делим: {escape(both(n["rule"], r["rule"]) if r else n["rule"])}</div>'
+            else:
+                items = "".join(f'<li><b>{escape(els[i][form])}</b>'
+                                f'{" — " + escape(els[i][OTHER[form]]) if els[i].get(OTHER[form]) else ""}</li>'
+                                for i in n["items"])
+                img = f'<div class="img">{escape(n["image"])}</div>' if n["image"] else ""
+                body = f'{img}<ul>{items}</ul>'
+            nodes.append(f'<div class="node{" leaf" if n["leaf"] else ""}" style="margin-left:{pad}mm">{head}{body}</div>')
+        title = "Латынь и русский — одно дерево" if merged else NAME[form]
+        if merged:
+            note = flat["nodes"][0].get("note") or "Оба языка делятся одинаково."
+            rows += f'<tr><th>Заметка</th><td>{escape(note)}</td></tr>'
+        parts.append(f'<section><h2>{title}</h2><table class="f">{rows}</table>'
+                     f'<div class="tree">{"".join(nodes)}</div></section>')
+    css = f"""
+@page {{ size: A4; margin: 12mm 12mm 12mm 12mm; }}
+* {{ box-sizing: border-box; }}
+body {{ font: 9pt/1.3 Arial, sans-serif; color: #1b1726; margin: 0; }}
+h1 {{ font-size: 15pt; margin: 0 0 1mm; }}
+.sub {{ color: #666; margin: 0 0 4mm; }}
+h2 {{ font-size: 11pt; margin: 4mm 0 2mm; color: {HEMA}; border-bottom: 0.3mm solid #ddd; padding-bottom: 1mm; }}
+section {{ break-inside: auto; }}
+table.f {{ border-collapse: collapse; margin-bottom: 2.5mm; width: 100%; }}
+table.f th {{ text-align: left; width: 26mm; font-weight: 400; color: #777; vertical-align: top; padding: 0.6mm 2mm 0.6mm 0; }}
+table.f td {{ padding: 0.6mm 0; }}
+td.code {{ font: 700 10pt "Courier New", monospace; color: {HEMA}; }}
+.tree {{ column-count: 2; column-gap: 7mm; }}
+.node {{ break-inside: avoid; margin-bottom: 1.6mm; }}
+.node.leaf {{ border-left: 0.6mm solid {EOSIN}; padding-left: 2mm; }}
+.tag {{ font: 700 8pt "Courier New", monospace; color: {HEMA}; }}
+.cnt {{ color: #888; }}
+.anc {{ color: {EOSIN}; font-weight: 700; }}
+.rule, .img {{ color: #555; font-style: italic; }}
+ul {{ margin: 0.5mm 0 0; padding-left: 4mm; }}
+"""
+    n = len(data["elements"])
+    return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>{escape(data.get("title", ""))}</title>'
+            f'<style>{css}</style></head><body><h1>{escape(data.get("title", ""))}</h1>'
+            f'<p class="sub">{n} {M.plural(n, "термин", "термина", "терминов")} · каждый термин ровно в одной группе, '
+            f'исключений нет</p>{"".join(parts)}</body></html>')
+
+
+# ---------- карточки ----------
+
+def cards(data, flats):
+    els = {e["id"]: e for e in data["elements"]}
+    forms = list(flats)
+    merged = same_structure(flats)
+    out = []
+    small = 'style="font-size:10.5pt;font-weight:400;color:#555;display:block;margin-top:1mm"'
+    for e in data["elements"]:
+        front_form = "lat" if e.get("lat") else "rus"
+        back_form = OTHER[front_form]
+        codes, anchor = [], ""
+        for form in forms:
+            code = flats[form]["leafOf"].get(e["id"])
+            if code is not None:
+                codes.append(tag(form, code))
+                leaf = next(n for n in flats[form]["nodes"] if n["code"] == code)
+                anchor = anchor or leaf["anchor"]
+        back = escape(e.get("def", ""))
+        if codes:
+            line = " · ".join(codes) + (f" — {anchor}" if anchor else "")
+            back += f'<div style="font-size:9.5pt;color:#555;margin-top:1mm">{escape(line)}</div>'
+        out.append({"front": escape(e[front_form]), "back_title": e.get(back_form) or e[front_form],
+                    "color": EOSIN, "back": back})
+    for form in forms:
+        if merged and form == "rus":
+            continue
+        flat = flats[form]
+        by = {n["code"]: n for n in flat["nodes"]}
+        rus = {n["code"]: n for n in flats["rus"]["nodes"]} if merged else {}
+        for n in flat["nodes"]:
+            t = tag(form, n["code"]) + (f' / {tag("rus", n["code"])}' if merged else "")
+            if n["leaf"]:
+                back = escape(", ".join(els[i][form] for i in n["items"]))
+                if merged:
+                    back += "<br>" + escape(", ".join(els[i]["rus"] for i in n["items"]))
+                front = (f'{t}<span {small}>{escape(path_text(flat, n["code"]))}'
+                         f'<br>{n["count"]} {M.plural(n["count"], "термин", "термина", "терминов")} — какие?</span>')
+                out.append({"front": front, "back_title": n["anchor"] or n["label"], "color": HEMA, "back": back})
+            else:
+                where = path_text(flat, n["code"]) if n["code"] else "всё дерево"
+                front = (f'{t}<span {small}>{escape(where)} ({n["count"]})'
+                         f'<br>по какому правилу делится?</span>')
+                kids = " / ".join(f'{by[c]["label"]} ({by[c]["count"]})' for c in n["children"])
+                rule = both(n["rule"], rus[n["code"]]["rule"]) if merged else n["rule"]
+                out.append({"front": front, "back_title": rule, "color": HEMA, "back": escape(kids)})
+    return out
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    path = sys.argv[1]
+    data = M.load(path)
+    for e in data["elements"]:
+        e["id"] = str(e["id"])
+    for form in data.get("trees", {}):
+        errors, *_ = V.check_tree(data, form, write=False)
+        if errors:
+            sys.exit("PDF не собран: сначала исправьте ошибки (tools/verify.py).")
+    flats = {f: flatten(data, f) for f in ("lat", "rus") if f in data.get("trees", {})}
+    folder = os.path.dirname(os.path.abspath(path))
+    tmp = tempfile.mkdtemp(prefix="memtree-")
+
+    src = os.path.join(tmp, "cheat.html")
+    with open(src, "w", encoding="utf-8") as f:
+        f.write(cheat_html(data, flats))
+    out = os.path.join(folder, "шпаргалка.pdf")
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                    f"--user-data-dir={os.path.join(tmp, 'chrome')}", f"--print-to-pdf={out}", "file://" + src],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("Готово:", out)
+
+    cj = os.path.join(tmp, "cards.json")
+    with open(cj, "w", encoding="utf-8") as f:
+        json.dump(cards(data, flats), f, ensure_ascii=False)
+    subprocess.run([sys.executable, MAKE_CARDS, cj, os.path.join(folder, "карточки.pdf"),
+                    "--w", "100", "--h", "37", "--front-pt", "19", "--back-pt", "11",
+                    "--title", data.get("title", "Карточки"),
+                    "--preview", os.path.join(folder, "карточки_превью.png")], check=True)
+
+
+if __name__ == "__main__":
+    main()

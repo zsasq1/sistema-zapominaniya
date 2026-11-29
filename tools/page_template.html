@@ -1,0 +1,775 @@
+<title>__PAGE_TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: одна колонка до 860px — шапка с формулой, переключатели, дендрограмма или карточка тренажёра.
+   Цвета — окраска гематоксилин–эозин: фиолетовый гематоксилин — структура, розовый эозин — акцент. */
+:root {
+  --bg: #f6f4f9; --surface: #ffffff; --ink: #1e1a2b; --muted: #675f7a; --line: #e2dcea;
+  --hema: #46368a; --hema-soft: #ebe7f6; --eosin: #c2306a; --eosin-soft: #fbe6ee;
+  --third: #6a6f2e; --third-soft: #eef0dc;
+  --ok: #21734a; --ok-soft: #e3f3ea; --bad: #b3261e; --bad-soft: #fbe9e7;
+  --f-display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --f-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14111b; --surface: #1d1928; --ink: #ece8f5; --muted: #a69cba; --line: #342c45;
+    --hema: #ab9ff2; --hema-soft: #29233f; --eosin: #f27ca8; --eosin-soft: #3b1f2e;
+    --third: #c9cf7a; --third-soft: #2c2e19;
+    --ok: #74d39c; --ok-soft: #173324; --bad: #ff8b80; --bad-soft: #3a1c1a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14111b; --surface: #1d1928; --ink: #ece8f5; --muted: #a69cba; --line: #342c45;
+  --hema: #ab9ff2; --hema-soft: #29233f; --eosin: #f27ca8; --eosin-soft: #3b1f2e;
+  --third: #c9cf7a; --third-soft: #2c2e19;
+  --ok: #74d39c; --ok-soft: #173324; --bad: #ff8b80; --bad-soft: #3a1c1a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--f-body); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.wrap > * { min-width: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--eosin); outline-offset: 2px; }
+
+/* шапка */
+.eyebrow { margin: 0; font: 600 11px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--eosin); }
+h1 { margin: 6px 0 4px; font: 700 clamp(22px, 4.6vw, 32px)/1.15 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
+.meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.formula { margin-top: 14px; display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.formula .row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline; }
+.formula .k { font: 600 11px/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.formula .v { min-width: 0; overflow-wrap: anywhere; }
+.formula .code { font: 600 15px/1.4 var(--f-mono); color: var(--hema); }
+@media (max-width: 480px) { .formula .row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* переключатели */
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; background: var(--hema-soft); }
+.seg button { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(30, 20, 60, .12); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.ghost { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+.ghost[aria-pressed="true"] { border-color: var(--eosin); color: var(--eosin); }
+
+/* дерево */
+.note { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--r); background: var(--eosin-soft); color: var(--ink); }
+.node { display: grid; gap: 6px; }
+.node > details > summary, .node-head { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.node > details > summary::-webkit-details-marker { display: none; }
+.node > details > summary { cursor: pointer; }
+.node > details > summary::before { content: "▾"; color: var(--muted); font-size: 12px; width: 10px; transition: transform .15s; }
+.node > details:not([open]) > summary::before { transform: rotate(-90deg); }
+.tag { font: 600 12px/1 var(--f-mono); padding: 4px 7px; border-radius: 6px; background: var(--hema-soft); color: var(--hema); font-variant-numeric: tabular-nums; }
+.g1 > details > summary .tag, .g1 > .node-head .tag { background: var(--eosin-soft); color: var(--eosin); }
+.g3 > details > summary .tag, .g3 > .node-head .tag { background: var(--third-soft); color: var(--third); }
+.node-label { font-weight: 600; }
+.count { font: 500 12px/1 var(--f-mono); color: var(--muted); }
+.badge { font: 600 11px/1 var(--f-mono); padding: 4px 6px; border-radius: 6px; border: 1px dashed var(--muted); color: var(--muted); }
+.weak { font: 600 11px/1 var(--f-mono); padding: 4px 6px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); }
+.mnemo { display: grid; gap: 2px; padding-left: 20px; }
+.anchor { color: var(--eosin); font-weight: 600; }
+.image { color: var(--muted); font-style: italic; }
+.rule { padding-left: 20px; font-size: 14px; }
+.rule-k { font: 600 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.kids { display: grid; gap: 14px; margin: 6px 0 0 6px; padding-left: 16px; border-left: 2px solid var(--line); }
+.leaf-box { margin-left: 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 14px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.items li:first-child { border-top: 0; }
+.items .t { font-weight: 600; overflow-wrap: anywhere; }
+.items .o { color: var(--muted); overflow-wrap: anywhere; }
+.items .d { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+@media (max-width: 480px) { .items li { grid-template-columns: 1fr; } .kids { padding-left: 10px; } }
+.hide-terms .items li { cursor: pointer; }
+.hide-terms .items li:not(.shown) .t, .hide-terms .items li:not(.shown) .o, .hide-terms .items li:not(.shown) .d { filter: blur(6px); user-select: none; }
+
+/* тренажёр */
+.train { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+@media (max-width: 720px) { .train { grid-template-columns: 1fr; } }
+.bar { display: grid; gap: 6px; margin-bottom: 12px; }
+.progress { height: 6px; border-radius: 99px; background: var(--hema-soft); overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: var(--hema); transition: width .25s; }
+.ptext { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 20px; display: grid; gap: 14px; }
+.q-type { margin: 0; font: 600 11px/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--eosin); }
+.q-text { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.q-sub { margin: 0; color: var(--muted); font-size: 14px; }
+.q-big { margin: 0; font: 700 clamp(20px, 4vw, 26px)/1.25 var(--f-display); color: var(--hema); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 5px 10px; border-radius: 999px; background: var(--hema-soft); color: var(--ink); font-size: 14px; }
+.chip.blank { background: transparent; border: 1.5px dashed var(--eosin); color: var(--eosin); font-weight: 600; }
+.clues { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.options { display: grid; gap: 8px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 11px 14px; display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: baseline; }
+.opt:hover:not(:disabled) { border-color: var(--hema); }
+.opt .n { font: 600 12px/1 var(--f-mono); color: var(--muted); }
+.opt .sub { display: block; font-size: 13px; color: var(--muted); }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.typein { display: flex; gap: 8px; flex-wrap: wrap; }
+.typein input { flex: 1 1 220px; min-width: 0; font: inherit; padding: 10px 12px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.primary { border: 0; border-radius: var(--r); padding: 10px 18px; background: var(--hema); color: var(--surface); font-weight: 600; }
+.secondary { border: 1.5px solid var(--line); border-radius: var(--r); padding: 9px 16px; background: transparent; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.fb { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; }
+.fb.ok { background: var(--ok-soft); }
+.fb.bad { background: var(--bad-soft); }
+.fb .verdict { font-weight: 600; }
+.fb.ok .verdict { color: var(--ok); }
+.fb.bad .verdict { color: var(--bad); }
+.path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; }
+.path .step { padding: 2px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.path .arrow { color: var(--muted); }
+.side { display: grid; gap: 14px; }
+.panel { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 14px; display: grid; gap: 8px; }
+.panel h2 { margin: 0; font: 600 11px/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.panel p { margin: 0; font-size: 13px; color: var(--muted); }
+.weak-btn { text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; display: grid; gap: 2px; }
+.weak-btn b { color: var(--bad); font-family: var(--f-mono); font-size: 12px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.check input { margin-top: 3px; accent-color: var(--hema); }
+.check small { display: block; color: var(--muted); font-size: 12px; }
+.stats { display: flex; gap: 14px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.stats .okc { color: var(--ok); font-weight: 600; }
+.stats .badc { color: var(--bad); font-weight: 600; }
+.focus-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-radius: var(--r); background: var(--eosin-soft); font-size: 14px; }
+.skel { display: grid; gap: 4px; font-size: 14px; }
+.skel .srow { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: var(--bg); }
+.skel .srow .lab { font-weight: 600; }
+.skel .srow .itm { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.skel .forgot { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.skel .forgot[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.foot { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; }
+.site-nav a { color: var(--hema); text-decoration: none; font-weight: 500; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav .sep { flex: 1 1 auto; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <!--__NAV__-->
+  <header>
+    <p class="eyebrow">Дерево запоминания · 2–3 группы</p>
+    <h1 id="h-title"></h1>
+    <p class="meta" id="h-meta"></p>
+    <div class="formula" id="formula"></div>
+  </header>
+
+  <nav class="controls" aria-label="Режим и язык">
+    <div class="seg" id="seg-view">
+      <button type="button" data-view="tree" id="b-view-tree">Дерево</button>
+      <button type="button" data-view="train" id="b-view-train">Тренажёр</button>
+    </div>
+    <div class="seg" id="seg-form"></div>
+  </nav>
+
+  <main>
+    <section id="v-tree">
+      <div class="tools" style="margin-bottom:14px">
+        <button type="button" class="ghost" id="b-open">Развернуть всё</button>
+        <button type="button" class="ghost" id="b-close">Свернуть всё</button>
+        <button type="button" class="ghost" id="b-hide" aria-pressed="false">Скрыть термины</button>
+      </div>
+      <div id="tree"></div>
+    </section>
+
+    <section id="v-train" hidden>
+      <div class="train">
+        <div>
+          <div class="bar">
+            <div class="progress"><div class="progress-fill" id="pfill"></div></div>
+            <p class="ptext" id="ptext"></p>
+          </div>
+          <div id="focusbar"></div>
+          <div class="card" id="card" aria-live="polite"></div>
+        </div>
+        <aside class="side">
+          <div class="panel">
+            <h2>Счёт</h2>
+            <div class="stats" id="stats"></div>
+            <p id="sync">Прогресс хранится в этом браузере.</p>
+          </div>
+          <div class="panel" id="weak-panel">
+            <h2>Слабые ветки</h2>
+            <div id="weak" style="display:grid;gap:6px"></div>
+          </div>
+          <div class="panel">
+            <h2>Упражнения</h2>
+            <div id="types" style="display:grid;gap:8px"></div>
+            <label class="check"><input type="checkbox" id="c-typein"><span>Вводить ответ с клавиатуры<small>для терминов: как на устном</small></span></label>
+          </div>
+          <div class="panel">
+            <h2>Прогресс</h2>
+            <div id="reset-box"><button type="button" class="secondary" id="b-reset">Сбросить прогресс</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script id="memdata" type="application/json">/*__DATA__*/</script>
+<script>
+(function () {
+  'use strict';
+  const D = JSON.parse(document.getElementById('memdata').textContent);
+  const FORMS = Object.keys(D.forms);
+  const PFX = { lat: 'Л', rus: 'Р' };
+  const FORM_NAME = { lat: 'Латынь', rus: 'Русский' };
+  const OTHER = { lat: 'rus', rus: 'lat' };
+  const TYPES = [
+    { id: 'groups', name: 'Группы', hint: 'названия групп и правила деления' },
+    { id: 'member', name: 'Принадлежность', hint: 'в какую группу попадает термин' },
+    { id: 'miss', name: 'Пропуски', hint: 'какого термина не хватает' },
+    { id: 'rev', name: 'Признак → термин', hint: 'назвать термин по признакам' },
+    { id: 'def', name: 'Определения', hint: 'термин ↔ определение' },
+    { id: 'tree', name: 'Дерево по памяти', hint: 'восстановить всё дерево' },
+  ];
+  const TYPE_NAME = Object.fromEntries(TYPES.map(t => [t.id, t.name]));
+
+  const $ = id => document.getElementById(id);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function plural(n, one, few, many) { n = Math.abs(n); if (n % 10 === 1 && n % 100 !== 11) return one; if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return few; return many; }
+  function norm(s) { return (s || '').toLowerCase().replace(/ё/g, 'е').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+
+  // ---------- индексы ----------
+  const IDX = {};
+  for (const f of FORMS) {
+    const F = D.forms[f], by = {};
+    for (const n of F.nodes) by[n.code] = n;
+    IDX[f] = { F, by, leaves: F.nodes.filter(n => n.leaf), internal: F.nodes.filter(n => !n.leaf) };
+  }
+  const term = (id, f) => D.elements[id][f];
+  const tag = (f, code) => PFX[f] + (code || '');
+  function pathOf(f, code) { const by = IDX[f].by, out = []; let c = code; while (c !== null && c !== undefined) { out.unshift(by[c]); c = by[c].parent; } return out; }
+  function pathText(f, code) { return pathOf(f, code).slice(1).map(n => n.label).join(' → ') || 'все термины'; }
+  const ek = (f, id) => f + ':e:' + id, nk = (f, code) => f + ':n:' + (code || '0');
+
+  // ---------- состояние ----------
+  const KEY = 'memtree:' + D.slug, PKEY = KEY + ':prefs';
+  function fresh() { return { v: 1, w: {}, ok: 0, bad: 0, rounds: {}, types: Object.fromEntries(TYPES.map(t => [t.id, true])), typeIn: false, updatedAt: 0 }; }
+  let S = fresh();
+  try { const loc = JSON.parse(localStorage.getItem(KEY) || 'null'); if (loc && loc.v === 1) S = Object.assign(fresh(), loc); } catch (e) { /* нет хранилища */ }
+  let prefs = { form: FORMS[0], view: 'tree', focus: null, hide: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY) || '{}')); } catch (e) { /* нет хранилища */ }
+  if (!FORMS.includes(prefs.form)) prefs.form = FORMS[0];
+  if (prefs.focus && (!IDX[prefs.focus.f] || !IDX[prefs.focus.f].by[prefs.focus.code])) prefs.focus = null;
+  function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) { /* нет хранилища */ } }
+  function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* нет хранилища */ } }
+
+  // облако: личный документ пользователя, виден на всех его устройствах
+  let cloud = null, writing = false, dirty = false, timer = null;
+  function setSync(t) { $('sync').textContent = t; }
+  function schedule() { writeLocal(); if (!cloud) return; clearTimeout(timer); timer = setTimeout(flush, 1500); }
+  async function flush() {
+    if (!cloud) return;
+    if (writing) { dirty = true; return; }
+    writing = true; dirty = false;
+    try { await cloud.set(JSON.parse(JSON.stringify(S))); setSync('Прогресс сохранён в вашем аккаунте.'); }
+    catch (e) {
+      if (e && e.code === 'unavailable') { setTimeout(() => { writing = false; flush(); }, 1500 + Math.random() * 1500); return; }
+      setSync('Не удалось сохранить в аккаунт — прогресс остаётся в этом браузере.');
+      cloud = null;
+    }
+    writing = false;
+    if (dirty) flush();
+  }
+  async function initCloud() {
+    try {
+      const use = window.claude && window.claude.use ? n => window.claude.use(n) : () => Promise.resolve(null);
+      const [db, user] = await Promise.all([use('db'), use('user')]);
+      if (!db || !user) { setSync('Прогресс хранится только в этом браузере.'); return; }
+      const uid = await user.id();
+      if (!uid) { setSync('Войдите в аккаунт, чтобы прогресс был на всех устройствах. Пока он хранится в этом браузере.'); return; }
+      const ref = db.collection('data/users/' + uid).doc('progress-' + D.slug);
+      const snap = await ref.get();
+      const remote = snap.exists ? snap.data() : null;
+      if (remote && remote.v === 1 && (remote.updatedAt || 0) > (S.updatedAt || 0)) {
+        S = Object.assign(fresh(), JSON.parse(JSON.stringify(remote)));
+        writeLocal(); renderAll(); if (prefs.view === 'train') ask();
+      }
+      cloud = ref;
+      setSync('Прогресс сохраняется в вашем аккаунте.');
+      if (!remote || (remote.updatedAt || 0) < (S.updatedAt || 0)) schedule();
+    } catch (e) { setSync('Аккаунт недоступен — прогресс хранится в этом браузере.'); }
+  }
+
+  // ---------- веса (повторение по ошибкам) ----------
+  const W = k => S.w[k] || 1;
+  function grade(keys, ok, count) {
+    for (const k of keys) { const w = W(k); const nw = ok ? Math.max(1, w - 1) : Math.min(10, w + 3); if (nw === 1) delete S.w[k]; else S.w[k] = nw; }
+    if (count !== false) { if (ok) S.ok++; else S.bad++; }
+    S.updatedAt = Date.now();
+  }
+  function leafWeakness(f, leaf) { return Math.max(W(nk(f, leaf.code)), ...leaf.items.map(id => W(ek(f, id)))); }
+
+  // ---------- набор упражнений ----------
+  function inFocus(f, ex) {
+    const fc = prefs.focus; if (!fc || fc.f !== f) return true;
+    if (ex.type === 'tree') return false;
+    if (ex.eid) return IDX[f].by[fc.code].items.includes(ex.eid);
+    if (ex.code !== undefined) return ex.code === fc.code || ex.code.startsWith(fc.code ? fc.code + '.' : '');
+    return true;
+  }
+  function pool(f) {
+    const { F, by, internal } = IDX[f], P = [];
+    for (const n of F.nodes) if (n.code) P.push({ id: 'grp:' + f + ':' + n.code, type: 'groups', sub: 'name', f, code: n.code, keys: [nk(f, n.code)] });
+    if (internal.length > 1) for (const n of internal) P.push({ id: 'rule:' + f + ':' + (n.code || '0'), type: 'groups', sub: 'rule', f, code: n.code, keys: [nk(f, n.code)] });
+    for (const id of Object.keys(F.leafOf)) {
+      const L = F.leafOf[id], k = [ek(f, id), nk(f, L)];
+      P.push({ id: 'mem:' + f + ':' + id, type: 'member', f, eid: id, keys: k });
+      if (by[L].count > 1) P.push({ id: 'miss:' + f + ':' + id, type: 'miss', f, eid: id, keys: k });
+      P.push({ id: 'rev:' + f + ':' + id, type: 'rev', f, eid: id, keys: [ek(f, id)] });
+      if (D.elements[id].def) {
+        P.push({ id: 'd2t:' + f + ':' + id, type: 'def', sub: 'd2t', f, eid: id, keys: [ek(f, id)] });
+        P.push({ id: 't2d:' + f + ':' + id, type: 'def', sub: 't2d', f, eid: id, keys: [ek(f, id)] });
+      }
+    }
+    if (IDX[f].leaves.length > 1) P.push({ id: 'tree:' + f, type: 'tree', f, keys: IDX[f].leaves.map(l => nk(f, l.code)) });
+    return P;
+  }
+  function activePool(f) { return pool(f).filter(x => S.types[x.type] && inFocus(f, x)); }
+
+  // круг: каждый термин и каждый узел хотя бы раз, в конце — дерево целиком
+  function makeRound(f) {
+    const P = activePool(f), ids = [];
+    const elTypes = ['member', 'miss', 'rev', 'def'].filter(t => S.types[t]);
+    shuffle(Object.keys(IDX[f].F.leafOf)).forEach((id, i) => {
+      for (let k = 0; k < elTypes.length; k++) {
+        const c = P.filter(x => x.eid === id && x.type === elTypes[(i + k) % elTypes.length]);
+        if (c.length) { ids.push(pick(c).id); break; }
+      }
+    });
+    if (S.types.groups) for (const n of IDX[f].F.nodes) { const c = P.filter(x => x.type === 'groups' && x.code === n.code); if (c.length) ids.push(pick(c).id); }
+    shuffle(ids);
+    if (P.some(x => x.type === 'tree')) ids.push('tree:' + f);
+    const prev = S.rounds[f];
+    return { deck: ids, pos: 0, n: (prev && prev.n ? prev.n : 0) + 1 };
+  }
+
+  const recent = [];
+  function nextEx() {
+    const f = prefs.form, P = activePool(f);
+    if (!P.length) return null;
+    const byId = Object.fromEntries(P.map(x => [x.id, x]));
+    if (!prefs.focus) {
+      let R = S.rounds[f];
+      if (!R || !R.deck || !R.deck.length) { R = S.rounds[f] = makeRound(f); schedule(); }
+      while (R.pos < R.deck.length) { const ex = byId[R.deck[R.pos]]; if (ex) return { ex, round: true }; R.pos++; }
+    }
+    const avoid = new Set(recent.slice(-Math.min(5, P.length - 1)));
+    const c = P.filter(x => !avoid.has(x.id));
+    const ws = c.map(x => Math.pow(Math.max(...x.keys.map(W)), 1.6) * (x.type === 'tree' ? 0.25 : 1));
+    let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < c.length; i++) { r -= ws[i]; if (r <= 0) return { ex: c[i], round: false }; }
+    return { ex: c[c.length - 1], round: false };
+  }
+
+  // ---------- вопросы ----------
+  function options(correct, primary, secondary, max) {
+    const out = [correct];
+    for (const x of [...shuffle(primary.slice()), ...shuffle(secondary.slice())]) { if (out.length >= (max || 4)) break; if (!out.includes(x)) out.push(x); }
+    return shuffle(out);
+  }
+  function termChips(f, ids, extra, blank) {
+    const box = el('div', 'chips');
+    for (const id of ids) box.append(el('span', 'chip', term(id, f)));
+    if (blank) box.append(el('span', 'chip blank', '?'));
+    if (extra > 0) box.append(el('span', 'chip', '…и ещё ' + extra));
+    return box;
+  }
+  function otherLeafTerms(f, leafCode) {
+    const { by, leaves } = IDX[f], L = by[leafCode];
+    const parent = by[L.parent];
+    const sib = parent ? parent.children.filter(c => c !== leafCode).flatMap(c => by[c].items) : [];
+    const rest = leaves.filter(l => l.code !== leafCode).flatMap(l => l.items).filter(id => !sib.includes(id));
+    return { sib, rest };
+  }
+  function leafOption(f, code) {
+    const n = IDX[f].by[code];
+    return { value: code, label: tag(f, code) + ' · ' + pathText(f, code), sub: n.anchor || '' };
+  }
+
+  function build(ex) {
+    const f = ex.f, { F, by, internal, leaves } = IDX[f];
+    const q = { type: TYPE_NAME[ex.type], prompt: document.createDocumentFragment(), options: [], correct: null, typeAnswer: null, explain: null };
+    const P = q.prompt;
+    if (ex.type === 'groups' && ex.sub === 'name') {
+      const n = by[ex.code], parent = by[n.parent];
+      P.append(el('p', 'q-text', 'Как называется группа ' + tag(f, n.code) + '? В ней ' + n.count + ' ' + plural(n.count, 'термин', 'термина', 'терминов') + ':'));
+      const sample = shuffle(n.items.slice()).slice(0, 6);
+      P.append(termChips(f, sample, n.count - sample.length));
+      P.append(el('p', 'q-sub', 'Она внутри: ' + tag(f, parent.code) + ' · ' + (parent.code ? pathText(f, parent.code) : 'все термины')));
+      const sib = parent.children.filter(c => c !== n.code).map(c => by[c].label);
+      const rest = F.nodes.filter(x => x.code && x.code !== n.code).map(x => x.label);
+      q.options = options(n.label, sib, rest).map(o => ({ value: o, label: o }));
+      q.correct = n.label;
+      q.explain = () => explainNode(f, n.code);
+    } else if (ex.type === 'groups') {
+      const n = by[ex.code];
+      P.append(el('p', 'q-text', 'По какому правилу делится ' + (n.code ? 'группа ' + tag(f, n.code) + ' «' + n.label + '»' : 'всё дерево ' + tag(f, '')) + ' (' + n.count + ') на ' + n.children.length + ' ' + plural(n.children.length, 'группу', 'группы', 'групп') + '?'));
+      q.options = options(n.rule, [], internal.map(x => x.rule)).map(o => ({ value: o, label: o }));
+      q.correct = n.rule;
+      q.explain = () => explainNode(f, n.code, true);
+    } else if (ex.type === 'member') {
+      const L = F.leafOf[ex.eid], parent = by[by[L].parent];
+      P.append(el('p', 'q-text', 'В какую группу попадает этот термин?'));
+      P.append(el('p', 'q-big', term(ex.eid, f)));
+      const sib = parent.children.filter(c => c !== L && by[c].leaf);
+      const rest = leaves.map(l => l.code).filter(c => c !== L && !sib.includes(c));
+      q.options = options(L, sib, rest).map(c => leafOption(f, c));
+      q.correct = L;
+      q.explain = () => explainTerm(f, ex.eid);
+    } else if (ex.type === 'miss') {
+      const L = by[F.leafOf[ex.eid]], others = L.items.filter(id => id !== ex.eid);
+      P.append(el('p', 'q-text', 'В группе ' + tag(f, L.code) + ' ' + L.count + ' ' + plural(L.count, 'термин', 'термина', 'терминов') + '. Какого не хватает?'));
+      P.append(el('p', 'q-sub', pathText(f, L.code) + (L.anchor ? ' · ' + L.anchor : '')));
+      P.append(termChips(f, shuffle(others.slice()), 0, true));
+      const { sib, rest } = otherLeafTerms(f, L.code);
+      q.options = options(ex.eid, sib, rest).map(id => ({ value: id, label: term(id, f) }));
+      q.correct = ex.eid; q.typeAnswer = term(ex.eid, f);
+      q.explain = () => explainTerm(f, ex.eid);
+    } else if (ex.type === 'rev') {
+      const L = by[F.leafOf[ex.eid]];
+      P.append(el('p', 'q-text', 'Какой термин подходит под все признаки?'));
+      const ul = el('ul', 'clues');
+      for (const n of pathOf(f, L.code).slice(1)) ul.append(el('li', '', n.test || n.label));
+      for (const c of (F.clues[ex.eid] || [])) ul.append(el('li', '', c));
+      P.append(ul);
+      const mates = L.items.filter(id => id !== ex.eid);
+      const { sib } = otherLeafTerms(f, L.code);
+      q.options = options(ex.eid, mates, sib).map(id => ({ value: id, label: term(id, f) }));
+      q.correct = ex.eid; q.typeAnswer = term(ex.eid, f);
+      q.explain = () => explainTerm(f, ex.eid);
+    } else if (ex.type === 'def') {
+      const L = by[F.leafOf[ex.eid]];
+      const mates = L.items.filter(id => id !== ex.eid && D.elements[id].def);
+      const { sib, rest } = otherLeafTerms(f, L.code);
+      const withDef = a => a.filter(id => D.elements[id].def);
+      if (ex.sub === 'd2t') {
+        P.append(el('p', 'q-text', 'Какой термин подходит под определение?'));
+        P.append(el('p', 'q-text', '«' + D.elements[ex.eid].def + '»'));
+        q.options = options(ex.eid, mates, [...withDef(sib), ...withDef(rest)]).map(id => ({ value: id, label: term(id, f) }));
+        q.typeAnswer = term(ex.eid, f);
+      } else {
+        P.append(el('p', 'q-text', 'Какое определение у этого термина?'));
+        P.append(el('p', 'q-big', term(ex.eid, f)));
+        q.options = options(ex.eid, mates, [...withDef(sib), ...withDef(rest)]).map(id => ({ value: id, label: D.elements[id].def }));
+      }
+      q.correct = ex.eid;
+      q.explain = () => explainTerm(f, ex.eid);
+    }
+    return q;
+  }
+
+  function pathEl(f, code) {
+    const box = el('div', 'path');
+    pathOf(f, code).forEach((n, i) => {
+      if (i) box.append(el('span', 'arrow', '→'));
+      box.append(el('span', 'step', i ? n.label : tag(f, '')));
+    });
+    return box;
+  }
+  function explainNode(f, code, withRule) {
+    const n = IDX[f].by[code], box = document.createDocumentFragment();
+    if (code) box.append(pathEl(f, code));
+    if (withRule) box.append(el('div', '', 'Правило: ' + n.rule + ' → ' + n.children.map(c => IDX[f].by[c].label).join(' / ')));
+    if (n.anchor) box.append(el('div', 'anchor', n.anchor));
+    if (n.image) box.append(el('div', 'image', n.image));
+    return box;
+  }
+  function explainTerm(f, id) {
+    const L = IDX[f].F.leafOf[id], E = D.elements[id], box = document.createDocumentFragment();
+    const t = el('div'); t.append(el('b', '', E[f]));
+    if (E[OTHER[f]]) t.append(document.createTextNode(' — ' + E[OTHER[f]]));
+    box.append(t);
+    if (E.def) box.append(el('div', 'image', E.def));
+    box.append(pathEl(f, L));
+    const n = IDX[f].by[L];
+    if (n.anchor) box.append(el('div', 'anchor', n.anchor));
+    if (n.image) box.append(el('div', 'image', n.image));
+    return box;
+  }
+
+  // ---------- карточка ----------
+  let cur = null;
+  function ask() {
+    const card = $('card'); card.replaceChildren();
+    const nx = nextEx();
+    if (!nx) { card.append(el('p', 'q-text', 'Нет упражнений: включите хотя бы один тип справа.')); renderBar(); return; }
+    cur = { ex: nx.ex, round: nx.round, answered: false };
+    if (nx.ex.type === 'tree') { renderTreeRecall(card, nx.ex); renderBar(); return; }
+    const q = cur.q = build(nx.ex);
+    card.append(el('p', 'q-type', q.type));
+    const pr = el('div'); pr.style.display = 'grid'; pr.style.gap = '10px'; pr.append(q.prompt); card.append(pr);
+    if (S.typeIn && q.typeAnswer) {
+      const form = el('form', 'typein'); form.id = 'q-form';
+      const inp = el('input'); inp.id = 'q-input'; inp.placeholder = 'Ваш ответ'; inp.autocomplete = 'off'; inp.spellcheck = false;
+      inp.setAttribute('aria-label', 'Ваш ответ');
+      const go = el('button', 'primary', 'Проверить'); go.type = 'submit';
+      const idk = el('button', 'secondary', 'Не помню'); idk.type = 'button';
+      form.append(inp, go, idk); card.append(form);
+      form.addEventListener('submit', e => { e.preventDefault(); if (!inp.value.trim()) return; finish(norm(inp.value) === norm(q.typeAnswer), inp.value.trim()); });
+      idk.addEventListener('click', () => finish(false, ''));
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      const box = el('div', 'options'); box.id = 'q-options';
+      q.options.forEach((o, i) => {
+        const b = el('button', 'opt'); b.type = 'button'; b.dataset.value = o.value;
+        b.append(el('span', 'n', String(i + 1)));
+        const lab = el('span', '', o.label); if (o.sub) lab.append(el('span', 'sub', o.sub));
+        b.append(lab);
+        b.addEventListener('click', () => choose(o.value));
+        box.append(b);
+      });
+      card.append(box);
+    }
+    renderBar();
+  }
+  function choose(value) {
+    if (!cur || cur.answered) return;
+    const ok = value === cur.q.correct;
+    for (const b of document.querySelectorAll('#q-options .opt')) {
+      b.disabled = true;
+      if (b.dataset.value === cur.q.correct) b.classList.add('right');
+      else if (b.dataset.value === value) b.classList.add('wrong');
+    }
+    finish(ok, null);
+  }
+  function finish(ok, typed) {
+    if (!cur || cur.answered) return;
+    cur.answered = true;
+    const card = $('card'), q = cur.q;
+    const form = $('q-form'); if (form) for (const x of form.elements) x.disabled = true;
+    const fb = el('div', 'fb ' + (ok ? 'ok' : 'bad'));
+    fb.append(el('div', 'verdict', ok ? 'Верно' : (typed === null ? 'Неверно' : 'Правильный ответ: ' + q.typeAnswer)));
+    fb.append(q.explain());
+    card.append(fb);
+    grade(cur.ex.keys, ok);
+    done();
+  }
+  function done() {
+    recent.push(cur.ex.id); if (recent.length > 20) recent.shift();
+    if (cur.round) { const R = S.rounds[prefs.form]; if (R && R.deck[R.pos] === cur.ex.id) R.pos++; }
+    schedule();
+    const acts = el('div', 'actions');
+    const nx = el('button', 'primary', 'Дальше'); nx.type = 'button'; nx.id = 'q-next';
+    nx.addEventListener('click', ask);
+    acts.append(nx); $('card').append(acts);
+    nx.focus({ preventScroll: true });
+    renderBar(); renderSide();
+  }
+
+  function renderTreeRecall(card, ex) {
+    const f = ex.f, { F, by } = IDX[f];
+    card.append(el('p', 'q-type', TYPE_NAME.tree));
+    card.append(el('p', 'q-text', 'Восстановите дерево «' + FORM_NAME[f] + '» по памяти: правило каждого узла, названия групп и все термины в листьях.'));
+    card.append(el('p', 'q-sub', 'Формула-код подскажет размеры: ' + (F.formula.code || '')));
+    const sk = el('div', 'skel');
+    const rows = [];
+    for (const n of F.nodes) {
+      const r = el('div', 'srow'); r.style.marginLeft = (n.depth * 16) + 'px';
+      r.append(el('span', 'tag', tag(f, n.code)), el('span', 'count', n.count + ' ' + plural(n.count, 'термин', 'термина', 'терминов')));
+      const lab = el('span', 'lab', n.code ? n.label : 'всё дерево'); lab.hidden = true;
+      const rule = el('span', 'image', n.leaf ? '' : 'делим: ' + n.rule); rule.hidden = true;
+      r.append(lab, rule);
+      let forgot = null;
+      if (n.leaf) {
+        forgot = el('button', 'forgot', 'ошибся'); forgot.type = 'button'; forgot.hidden = true; forgot.setAttribute('aria-pressed', 'false');
+        forgot.addEventListener('click', () => forgot.setAttribute('aria-pressed', forgot.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
+        const itm = el('span', 'itm', n.items.map(id => term(id, f)).join(', ')); itm.hidden = true;
+        r.append(forgot, itm);
+      }
+      rows.push({ n, r, forgot }); sk.append(r);
+    }
+    card.append(sk);
+    const acts = el('div', 'actions');
+    const show = el('button', 'primary', 'Показать ответ'); show.type = 'button';
+    acts.append(show); card.append(acts);
+    show.addEventListener('click', () => {
+      for (const x of sk.querySelectorAll('[hidden]')) x.hidden = false;
+      card.insertBefore(el('p', 'q-sub', 'Отметьте «ошибся» у листьев, где что-то забыли или перепутали.'), sk);
+      acts.replaceChildren();
+      const fin = el('button', 'primary', 'Готово'); fin.type = 'button'; acts.append(fin); fin.focus({ preventScroll: true });
+      fin.addEventListener('click', () => {
+        if (cur.answered) return; cur.answered = true;
+        let bad = 0;
+        for (const { n, forgot } of rows) if (forgot) {
+          const wrong = forgot.getAttribute('aria-pressed') === 'true'; if (wrong) bad++;
+          grade([nk(f, n.code), ...n.items.map(id => ek(f, id))], !wrong, false);
+          forgot.disabled = true;
+        }
+        if (bad) S.bad++; else S.ok++;
+        acts.remove();
+        const fb = el('div', 'fb ' + (bad ? 'bad' : 'ok'));
+        fb.append(el('div', 'verdict', bad ? 'Ошибки в ' + bad + ' ' + plural(bad, 'листе', 'листьях', 'листьях') + ' — они будут чаще в повторении' : 'Всё дерево восстановлено'));
+        card.append(fb);
+        done();
+      });
+    });
+  }
+
+  // ---------- отрисовка ----------
+  function renderHeader() {
+    const f = prefs.form, F = D.forms[f];
+    $('h-title').textContent = D.title;
+    const n = Object.keys(D.elements).length, leaves = IDX[f].leaves.length;
+    const depth = Math.max(...F.nodes.map(x => x.depth));
+    $('h-meta').textContent = n + ' ' + plural(n, 'термин', 'термина', 'терминов') + ' · ' + leaves + ' ' + plural(leaves, 'лист', 'листа', 'листьев') + ' · глубина ' + depth + ' · ' + FORMS.length + ' ' + plural(FORMS.length, 'дерево', 'дерева', 'деревьев');
+    const box = $('formula'); box.replaceChildren();
+    const rows = [['Код', F.formula.code, 'code'], ['Аббревиатура', F.formula.abbr, ''], ['Фраза', F.formula.phrase, '']];
+    for (const [k, v, cls] of rows) if (v) { const r = el('div', 'row'); r.append(el('span', 'k', k), el('span', 'v ' + cls, v)); box.append(r); }
+    box.hidden = !box.children.length;
+    const segF = $('seg-form'); segF.replaceChildren();
+    for (const ff of FORMS) {
+      const b = el('button', '', FORM_NAME[ff] || ff); b.type = 'button'; b.id = 'b-form-' + ff;
+      b.setAttribute('aria-pressed', ff === f ? 'true' : 'false');
+      b.addEventListener('click', () => { prefs.form = ff; prefs.focus = null; savePrefs(); renderAll(); if (prefs.view === 'train') ask(); });
+      segF.append(b);
+    }
+    for (const b of $('seg-view').children) b.setAttribute('aria-pressed', b.dataset.view === prefs.view ? 'true' : 'false');
+    $('v-tree').hidden = prefs.view !== 'tree'; $('v-train').hidden = prefs.view !== 'train';
+    $('foot').textContent = 'Каждое правило проверено на всех терминах: каждый термин ровно в одной группе, исключений нет.' + (D.source ? ' Источник: ' + D.source + '.' : '');
+  }
+
+  function renderNode(f, n, idx) {
+    const by = IDX[f].by;
+    const wrap = el('div', 'node g' + (idx || 2));
+    const head = el(n.leaf ? 'div' : 'summary', n.leaf ? 'node-head' : '');
+    head.append(el('span', 'tag', tag(f, n.code)), el('span', 'node-label', n.code ? n.label : 'все термины'), el('span', 'count', String(n.count)));
+    if (n.no_rule) head.append(el('span', 'badge', 'без правила'));
+    if (n.leaf && leafWeakness(f, n) >= 4) head.append(el('span', 'weak', 'слабая ветка'));
+    const body = [];
+    if (n.anchor || n.image) { const m = el('div', 'mnemo'); if (n.anchor) m.append(el('span', 'anchor', n.anchor)); if (n.image) m.append(el('span', 'image', n.image)); body.push(m); }
+    if (n.leaf) {
+      const box = el('div', 'leaf-box'), ul = el('ul', 'items');
+      for (const id of n.items) {
+        const E = D.elements[id], li = el('li');
+        li.append(el('span', 't', E[f]));
+        li.append(el('span', 'o', E[OTHER[f]] || ''));
+        if (E.def) li.append(el('span', 'd', E.def));
+        li.addEventListener('click', () => li.classList.toggle('shown'));
+        ul.append(li);
+      }
+      box.append(ul); body.push(box);
+      wrap.append(head, ...body);
+    } else {
+      const det = el('details'); det.open = true;
+      det.append(head, ...body);
+      const rule = el('div', 'rule'); rule.append(el('span', 'rule-k', 'делим'), document.createTextNode(n.rule)); det.append(rule);
+      const kids = el('div', 'kids');
+      n.children.forEach((c, i) => kids.append(renderNode(f, by[c], n.children.length === 2 ? (i === 0 ? 1 : 2) : i + 1)));
+      det.append(kids);
+      wrap.append(det);
+    }
+    return wrap;
+  }
+  function renderTree() {
+    const f = prefs.form, root = IDX[f].by[''], box = $('tree');
+    box.replaceChildren();
+    box.classList.toggle('hide-terms', !!prefs.hide);
+    $('b-hide').setAttribute('aria-pressed', prefs.hide ? 'true' : 'false');
+    if (root.note) box.append(el('p', 'note', root.note));
+    box.append(renderNode(f, root, 2));
+  }
+
+  function renderBar() {
+    const f = prefs.form, R = S.rounds[f], t = $('ptext'); t.replaceChildren();
+    if (prefs.focus) {
+      $('pfill').style.width = '100%';
+      t.append(el('span', '', 'Тренировка одной ветки — по ошибкам'));
+    } else if (R && R.deck && R.pos < R.deck.length) {
+      $('pfill').style.width = Math.round(100 * R.pos / R.deck.length) + '%';
+      t.append(el('span', '', 'Круг ' + R.n + ' · ' + R.pos + ' из ' + R.deck.length + ' — каждый термин и каждая группа'));
+    } else if (R) {
+      $('pfill').style.width = '100%';
+      t.append(el('span', '', 'Круг ' + R.n + ' пройден · теперь повторение по ошибкам'));
+      const b = el('button', 'ghost', 'Начать новый круг'); b.type = 'button';
+      b.addEventListener('click', () => { S.rounds[f] = makeRound(f); schedule(); ask(); });
+      t.append(b);
+    }
+    const fb = $('focusbar'); fb.replaceChildren();
+    if (prefs.focus) {
+      const bar = el('div', 'focus-bar'); bar.style.marginBottom = '12px';
+      bar.append(el('span', '', 'Только ветка ' + tag(prefs.focus.f, prefs.focus.code) + ' · ' + pathText(prefs.focus.f, prefs.focus.code)));
+      const x = el('button', 'ghost', 'Вернуться ко всем'); x.type = 'button';
+      x.addEventListener('click', () => { prefs.focus = null; savePrefs(); ask(); renderSide(); });
+      bar.append(x); fb.append(bar);
+    }
+  }
+  function renderSide() {
+    const st = $('stats'); st.replaceChildren();
+    st.append(el('span', 'okc', '✓ ' + S.ok), el('span', 'badc', '✗ ' + S.bad));
+    const f = prefs.form, weak = $('weak'); weak.replaceChildren();
+    const list = IDX[f].leaves.map(l => ({ l, w: leafWeakness(f, l) })).filter(x => x.w > 1).sort((a, b) => b.w - a.w).slice(0, 4);
+    if (!list.length) weak.append(el('p', '', 'Пока нет. Ветки, где вы ошибаетесь, появятся здесь — их можно тренировать отдельно.'));
+    for (const { l } of list) {
+      const b = el('button', 'weak-btn'); b.type = 'button';
+      b.append(el('b', '', tag(f, l.code) + ' · тренировать'), el('span', '', pathText(f, l.code)));
+      b.addEventListener('click', () => { prefs.focus = { f, code: l.code }; savePrefs(); ask(); });
+      weak.append(b);
+    }
+    const types = $('types'); types.replaceChildren();
+    for (const t of TYPES) {
+      const lab = el('label', 'check'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'c-type-' + t.id; cb.checked = !!S.types[t.id];
+      cb.addEventListener('change', () => { S.types[t.id] = cb.checked; S.rounds[prefs.form] = null; S.updatedAt = Date.now(); schedule(); ask(); });
+      const s = el('span', '', t.name); s.append(el('small', '', t.hint));
+      lab.append(cb, s); types.append(lab);
+    }
+    $('c-typein').checked = !!S.typeIn;
+  }
+  function renderAll() { renderHeader(); renderTree(); renderSide(); renderBar(); }
+
+  // ---------- события ----------
+  for (const b of $('seg-view').children) b.addEventListener('click', () => {
+    prefs.view = b.dataset.view; savePrefs(); renderHeader();
+    if (prefs.view === 'train') { if (!cur) ask(); renderSide(); } else renderTree();
+  });
+  $('b-open').addEventListener('click', () => { for (const d of $('tree').querySelectorAll('details')) d.open = true; });
+  $('b-close').addEventListener('click', () => { for (const d of $('tree').querySelectorAll('details')) d.open = false; $('tree').querySelector('details').open = true; });
+  $('b-hide').addEventListener('click', () => { prefs.hide = !prefs.hide; savePrefs(); renderTree(); });
+  $('c-typein').addEventListener('change', e => { S.typeIn = e.target.checked; S.updatedAt = Date.now(); schedule(); if (cur && !cur.answered) ask(); });
+  function resetButton() {
+    const box = $('reset-box'); box.replaceChildren();
+    const b = el('button', 'secondary', 'Сбросить прогресс'); b.type = 'button'; b.id = 'b-reset';
+    b.addEventListener('click', confirmReset); box.append(b);
+  }
+  function confirmReset() {
+    const box = $('reset-box'); box.replaceChildren();
+    box.append(el('p', '', 'Стереть счёт и слабые ветки для этой темы?'));
+    const row = el('div', 'actions'); row.style.justifyContent = 'flex-start';
+    const yes = el('button', 'primary', 'Да, стереть'); yes.type = 'button';
+    const no = el('button', 'secondary', 'Отмена'); no.type = 'button';
+    row.append(yes, no); box.append(row);
+    no.addEventListener('click', resetButton);
+    yes.addEventListener('click', () => {
+      const keepTypes = S.types, keepTypeIn = S.typeIn;
+      S = fresh(); S.types = keepTypes; S.typeIn = keepTypeIn; S.updatedAt = Date.now();
+      prefs.focus = null; savePrefs(); schedule(); resetButton(); renderAll(); ask();
+    });
+  }
+  resetButton();
+  document.addEventListener('keydown', e => {
+    if (prefs.view !== 'train' || !cur || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!cur.answered && /^[1-9]$/.test(e.key) && cur.q) { const o = cur.q.options[+e.key - 1]; if (o) { e.preventDefault(); choose(o.value); } }
+  });
+
+  renderAll();
+  if (prefs.view === 'train') ask();
+  initCloud();
+})();
+</script>
