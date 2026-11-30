@@ -218,8 +218,9 @@ h1:focus { outline: none; }
 .cnt { flex: none; min-width: 26px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--text-2);
   font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 .anc { color: var(--mn); font-size: 13px; font-weight: 500; line-height: 1.35; }
-.rule { color: var(--text-2); font-size: 13px; line-height: 1.35; }
-.rule::before { content: "делим: "; }
+/* правило деления — вопрос, который задают термину; ответ = ветка справа */
+.rule { display: grid; gap: 1px; margin-top: 2px; color: var(--text-2); font-size: 13px; line-height: 1.35; }
+.rule-h { color: var(--text-3); font-size: 12px; font-weight: 500; }
 .badge { justify-self: start; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(255, 55, 95, 0.16); color: var(--leaf); font-size: 12px; font-weight: 500; line-height: 20px; }
 .weak { justify-self: start; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--red-bg); color: var(--red); font-size: 12px; font-weight: 600; line-height: 20px; }
 .foot-row { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }

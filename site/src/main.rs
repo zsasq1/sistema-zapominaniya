@@ -715,7 +715,7 @@ fn map_view(ctx: Ctx) -> impl IntoView {
         if recall.get() {
             "Термины скрыты. Вспомните каждый по жёлтой подсказке и нажмите на карточку, чтобы проверить себя."
         } else {
-            "Нажмите на группу — справа раскроются её ветки. Жёлтая метка у термина — его часть мнемоники."
+            "Нажмите на группу — справа раскроются её ветки. «Вопрос к термину» делит группу: задайте его термину, и ответ покажет, в какую ветку справа он попадает. Жёлтая метка у термина — его часть мнемоники."
         }
     };
     let progress = move || {
@@ -819,7 +819,14 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
                 <span class="cnt">{count(node)}</span>
             </span>
             {node.anchor.clone().map(|a| view! { <span class="anc">{a}</span> })}
-            {rule.map(|r| view! { <span class="rule">{r}</span> })}
+            {rule.map(|r| {
+                view! {
+                    <span class="rule" title="Задайте этот вопрос термину: ответ — это ветка справа, в которую он попадает">
+                        <span class="rule-h">"Вопрос к термину"</span>
+                        {r}
+                    </span>
+                }
+            })}
             {node.no_rule.unwrap_or(false).then(|| view! { <span class="badge">"без правила"</span> })}
             {weak.map(|w| {
                 move || {
