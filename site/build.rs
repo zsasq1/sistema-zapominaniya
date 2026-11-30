@@ -32,7 +32,26 @@ fn main() {
         let f = d.join("дерево.json");
         println!("cargo:rerun-if-changed={}", f.display());
         let raw = fs::read_to_string(&f).unwrap();
-        parts.push(format!("{{\"folder\":\"{}\",\"data\":{}}}", esc(&name), raw));
+        // картинки темы: <тема>/картинки/<код>.svg (+ <код>.txt — подпись), root.svg — для корня
+        let mut pics = Vec::new();
+        let pdir = d.join("картинки");
+        if pdir.is_dir() {
+            println!("cargo:rerun-if-changed={}", pdir.display());
+            let mut files: Vec<PathBuf> = fs::read_dir(&pdir)
+                .unwrap()
+                .filter_map(|e| e.ok().map(|e| e.path()))
+                .filter(|p| p.extension().is_some_and(|x| x == "svg"))
+                .collect();
+            files.sort();
+            for p in files {
+                println!("cargo:rerun-if-changed={}", p.display());
+                let stem = p.file_stem().unwrap().to_string_lossy().to_string();
+                let code = if stem == "root" { String::new() } else { stem.clone() };
+                let alt = fs::read_to_string(p.with_extension("txt")).unwrap_or_default();
+                pics.push(format!("\"{}\":{{\"file\":\"{}\",\"alt\":\"{}\"}}", esc(&code), esc(&stem), esc(alt.trim())));
+            }
+        }
+        parts.push(format!("{{\"folder\":\"{}\",\"data\":{},\"pics\":{{{}}}}}", esc(&name), raw, pics.join(",")));
     }
     let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("topics.json");
     fs::write(out, format!("[{}]", parts.join(","))).unwrap();

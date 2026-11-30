@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<g id="g-3" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="82" cy="86" r="72" fill="#1C1C1E" stroke="#48484A" stroke-width="2"/>
+<circle cx="82" cy="86" r="71" fill="#64D2FF" fill-opacity=".22"/>
+<g fill="#64D2FF" fill-opacity=".35">
+<circle cx="42" cy="100" r="13"/><circle cx="114" cy="54" r="11"/><circle cx="114" cy="120" r="10"/>
+</g>
+<g fill="none" stroke="#FF453A" stroke-width="5.5">
+<path d="M34 60q15 3 30 11"/><path d="M80 98q12-10 28-13"/><path d="M52 138q8-11 21-18"/>
+</g>
+<path d="M200 56c0-22 20-32 46-32s48 10 48 32-22 32-48 32-46-10-46-32z" fill="#2C2C2E" stroke="#8E8E93" stroke-width="2"/>
+<ellipse cx="220" cy="62" rx="11" ry="9" fill="#3A3A3C" stroke="#636366" stroke-width="2"/>
+<circle cx="260" cy="52" r="17" fill="#1C1C1E" stroke="#A1A1A6" stroke-width="2"/>
+<g fill="#F5F5F7">
+<circle cx="254" cy="44" r="2.5"/><circle cx="263" cy="42" r="2.5"/><circle cx="268" cy="51" r="2.5"/><circle cx="258" cy="53" r="2.5"/><circle cx="250" cy="55" r="2.5"/><circle cx="262" cy="61" r="2.5"/><circle cx="270" cy="60" r="2"/><circle cx="252" cy="63" r="2"/>
+</g>
+<g fill="#F5F5F7" fill-opacity=".28" stroke="#A1A1A6" stroke-width="2">
+<path d="M255.0 139.0C254.9 143.0 252.9 147.4 250.8 151.0C248.7 154.6 246.0 158.7 242.5 160.7C239.0 162.6 234.1 162.6 230.0 162.5C225.9 162.4 221.4 162.1 217.8 160.2C214.1 158.4 210.3 155.0 208.3 151.5C206.4 148.0 205.8 143.0 206.0 139.0C206.2 135.0 207.7 130.9 209.6 127.2C211.6 123.6 214.1 119.5 217.5 117.3C220.9 115.2 226.0 114.3 230.0 114.5C234.0 114.7 238.2 116.6 241.8 118.6C245.3 120.7 249.0 123.4 251.2 126.7C253.4 130.1 255.1 135.0 255.0 139.0Z"/><path d="M288.4 154.8C287.7 157.2 285.5 159.4 283.4 160.9C281.4 162.5 278.6 164.0 276.2 164.0C273.7 164.0 270.9 162.7 268.8 161.2C266.7 159.8 264.3 157.6 263.5 155.3C262.7 152.9 263.3 149.8 264.2 147.3C265.0 144.9 266.4 142.2 268.3 140.8C270.3 139.3 273.3 138.8 275.8 138.7C278.4 138.6 281.5 139.0 283.5 140.4C285.5 141.7 287.1 144.5 287.9 146.9C288.7 149.3 289.2 152.5 288.4 154.8Z"/>
+</g>
+<g fill="#F5F5F7" fill-opacity=".85">
+<circle cx="228" cy="138" r="10"/><circle cx="275" cy="150" r="5.5"/>
+</g>
+</g>
+<g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFD60A" text-anchor="middle">
+<text x="82" y="186">МММ</text>
+<text x="308" y="62">Х</text>
+<text x="306" y="146">М</text>
+<text x="244" y="186" font-size="15" font-weight="400" fill="#A1A1A6">глазунья</text>
+</g>
+</svg>

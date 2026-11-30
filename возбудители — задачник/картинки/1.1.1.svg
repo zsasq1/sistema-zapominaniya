@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<text x="58" y="32" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFD60A" text-anchor="middle">Бо</text>
+<rect x="28" y="42" width="60" height="13" rx="4" fill="#636366"/>
+<rect x="20" y="55" width="76" height="128" rx="18" fill="#2C2C2E" stroke="#8E8E93" stroke-width="2"/>
+<path d="M22 74 H94" stroke="#636366" stroke-width="1.5"/>
+<g transform="translate(42 98) rotate(-12)"><rect x="-4.2" y="-1" width="8.4" height="18" rx="3" fill="#A1A1A6"/><path d="M-14 0 A14 11 0 0 1 14 0 Z" fill="#8D6E63"/></g>
+<g transform="translate(74 108) rotate(16)"><rect x="-3.9" y="-1" width="7.8" height="17" rx="3" fill="#A1A1A6"/><path d="M-13 0 A13 10 0 0 1 13 0 Z" fill="#8D6E63"/></g>
+<g transform="translate(50 142) rotate(8)"><rect x="-4.5" y="-1" width="9.0" height="18" rx="3" fill="#A1A1A6"/><path d="M-15 0 A15 11 0 0 1 15 0 Z" fill="#8D6E63"/></g>
+<g transform="translate(78 160) rotate(-18)"><rect x="-3.3" y="-1" width="6.6" height="13" rx="3" fill="#A1A1A6"/><path d="M-11 0 A11 9 0 0 1 11 0 Z" fill="#8D6E63"/></g>
+<text x="170" y="32" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFD60A" text-anchor="middle">Се</text>
+<text x="260" y="32" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFD60A" text-anchor="middle">Ги</text>
+<rect x="122" y="44" width="186" height="42" rx="14" fill="#3A3A3C"/>
+<path d="M142 65 Q215 49 288 65 Q215 81 142 65 Z" fill="#FF6961"/>
+<g fill="#8D6E63"><circle cx="166" cy="64" r="3.2"/><circle cx="188" cy="68" r="2.8"/><circle cx="204" cy="61" r="3.4"/><circle cx="226" cy="67" r="3"/><circle cx="248" cy="62" r="2.8"/><circle cx="266" cy="66" r="3.2"/><circle cx="156" cy="55" r="2.4"/><circle cx="282" cy="75" r="2.4"/><circle cx="234" cy="78" r="2.4"/><circle cx="194" cy="52" r="2.4"/><circle cx="140" cy="76" r="2"/><circle cx="296" cy="55" r="2"/></g>
+<circle cx="170" cy="134" r="36" fill="#7F1D1D" stroke="#8E8E93" stroke-width="2"/><g fill="#F5F5F7" opacity=".3"><circle cx="157" cy="124" r="11"/><circle cx="183" cy="125" r="11"/><circle cx="170" cy="147" r="11"/></g><g fill="#A1A1A6"><circle cx="157" cy="124" r="4.5"/><circle cx="183" cy="125" r="4.5"/><circle cx="170" cy="147" r="4.5"/></g>
+<circle cx="260" cy="134" r="36" fill="#7F1D1D" stroke="#8E8E93" stroke-width="2"/><g fill="#A1A1A6"><circle cx="247" cy="124" r="4.5"/><circle cx="273" cy="125" r="4.5"/><circle cx="260" cy="147" r="4.5"/></g>
+<text x="260" y="192" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="15" fill="#F5F5F7" text-anchor="middle">без гемолиза</text>
+</svg>

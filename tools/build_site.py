@@ -7,8 +7,11 @@
   1. каждое дерево.json проверяется (tools/verify.py): с ошибками сайт не собирается;
   2. PDF темы пересобираются, если их нет или они старше дерева (tools/make_pdf.py);
   3. `trunk build --release` в site/: build.rs вшивает все темы в сайт;
-  4. результат копируется в docs/, туда же — PDF каждой темы (docs/<slug>/shpargalka.pdf, kartochki.pdf)
-     и короткий адрес docs/<slug>/ → карта темы (#/<slug>).
+  4. результат копируется в docs/, туда же — PDF каждой темы (docs/<slug>/shpargalka.pdf, kartochki.pdf),
+     картинки темы (<тема>/картинки/*.svg → docs/<slug>/pics/) и короткий адрес docs/<slug>/ → карта темы (#/<slug>).
+
+Картинки: <тема>/картинки/<код группы>.svg (root.svg — для «Все термины»), рядом <код>.txt — подпись
+для незрячих. Сайт показывает картинку в блоке «Как запомнить» этой группы и в карточках её терминов.
 Папка docs/ собирается заново при каждом запуске — руками её не правьте.
 
 Один раз на компьютере:
@@ -67,7 +70,7 @@ def redirect_html(slug, title):
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{t}</title><meta http-equiv="refresh" content="0; url=../#/{slug}">'
-            f'<style>body{{font:16px/1.5 system-ui,sans-serif;padding:24px;background:#f6f4f9;color:#1e1a2b}}</style>'
+            f'<style>body{{font:16px/1.5 system-ui,sans-serif;padding:24px;background:#000;color:#f5f5f7}}a{{color:#3d9bff}}</style>'
             f'</head><body><a href="../#/{slug}">Открыть карту «{t}»</a></body></html>')
 
 
@@ -104,7 +107,16 @@ def main():
         shutil.copyfile(cards_pdf, os.path.join(out, "kartochki.pdf"))
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(redirect_html(slug, title))
-        print(f"тема «{name}» → #/{slug}  (PDF: docs/{slug}/)")
+        pics = os.path.join(folder, "картинки")
+        n = 0
+        if os.path.isdir(pics):
+            svgs = sorted(f for f in os.listdir(pics) if f.endswith(".svg"))
+            if svgs:
+                os.makedirs(os.path.join(out, "pics"))
+            for f in svgs:
+                shutil.copyfile(os.path.join(pics, f), os.path.join(out, "pics", f))
+            n = len(svgs)
+        print(f"тема «{name}» → #/{slug}  (PDF{f', картинок: {n}' if n else ''}: docs/{slug}/)")
     print(f"Готово: {DOCS}  (тем: {len(items)})")
 
 

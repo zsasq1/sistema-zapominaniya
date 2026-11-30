@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<g id="g-2-2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M24,104V68L32,46L54,32L76,46L84,68V104Z" fill="#2C2C2E" stroke="#8E8E93" stroke-width="2.5"/>
+<rect x="42" y="76" width="24" height="28" fill="#2C2C2E" stroke="#8E8E93" stroke-width="2.5"/>
+<path d="M42,76L66,104M66,76L42,104" fill="none" stroke="#8E8E93" stroke-width="2"/>
+<text x="54" y="63" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFD60A" text-anchor="middle">B</text>
+<path d="M130,104V62H146V40H174V62H190V104Z" fill="#2C2C2E" stroke="#8E8E93" stroke-width="2.5"/>
+<path d="M160,46V60M153,53H167" fill="none" stroke="#F5F5F7" stroke-width="3"/>
+<path d="M153,104V88H167V104" fill="none" stroke="#8E8E93" stroke-width="2"/>
+<rect x="136" y="70" width="7" height="7" rx="1.5" fill="#8E8E93"/>
+<rect x="136" y="84" width="7" height="7" rx="1.5" fill="#8E8E93"/>
+<rect x="177" y="70" width="7" height="7" rx="1.5" fill="#8E8E93"/>
+<rect x="177" y="84" width="7" height="7" rx="1.5" fill="#8E8E93"/>
+<path d="M251,52C246,44 243,38 241,30M281,52C286,44 289,38 291,30" fill="none" stroke="#8E8E93" stroke-width="2.5"/>
+<path d="M266,46C280,46 290,53 290,65C290,78 279,86 270,91V104Q270,106 268,106H264Q262,106 262,104V91C253,86 242,78 242,65C242,53 252,46 266,46Z" fill="#2C2C2E" stroke="#8E8E93" stroke-width="2.5"/>
+<text x="54" y="134" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="16" fill="#F5F5F7" text-anchor="middle">ферма</text>
+<text x="160" y="134" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="16" fill="#F5F5F7" text-anchor="middle">больница</text>
+<text x="266" y="134" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="16" fill="#F5F5F7" text-anchor="middle">уретра</text>
+<ellipse cx="30" cy="164" rx="5.5" ry="4" transform="rotate(-20 30 164)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.5"/>
+<ellipse cx="46" cy="164" rx="5.5" ry="4" transform="rotate(15 46 164)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.5"/>
+<ellipse cx="62" cy="164" rx="5.5" ry="4" transform="rotate(-10 62 164)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.5"/>
+<ellipse cx="78" cy="164" rx="5.5" ry="4" transform="rotate(20 78 164)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.5"/>
+<ellipse cx="160" cy="164" rx="28" ry="13" fill="#2DD4BF" opacity=".35"/>
+<rect x="147" y="159.5" width="26" height="9" rx="4.5" transform="rotate(-12 160 164)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.5"/>
+<g transform="translate(252 164) rotate(15) scale(0.85)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.76471"><path d="M-1.5,-10C-6,-10.5 -9,-6 -9,0C-9,6 -6,10.5 -1.5,10C-4,5 -4,-5 -1.5,-10Z"/><path d="M1.5,-10C6,-10.5 9,-6 9,0C9,6 6,10.5 1.5,10C4,5 4,-5 1.5,-10Z"/></g>
+<g transform="translate(281 164) rotate(-15) scale(0.85)" fill="#F472B6" stroke="#FBCFE8" stroke-width="1.76471"><path d="M-1.5,-10C-6,-10.5 -9,-6 -9,0C-9,6 -6,10.5 -1.5,10C-4,5 -4,-5 -1.5,-10Z"/><path d="M1.5,-10C6,-10.5 9,-6 9,0C9,6 6,10.5 1.5,10C4,5 4,-5 1.5,-10Z"/></g>
+</g>
+</svg>

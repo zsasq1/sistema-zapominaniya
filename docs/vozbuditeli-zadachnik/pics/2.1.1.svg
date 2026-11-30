@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<title>Протей роится и ползёт вверх по Шукевичу: vulgaris, mirabilis, rettgeri, inconstans</title>
+<circle cx="68" cy="100" r="58" fill="#1C1C1E" stroke="#636366" stroke-width="2"/><circle cx="68" cy="100" r="54" fill="#3A3A3C" fill-opacity="1"/>
+<path d="M111.9 93.2Q113.7 100 111.9 106.8Q110.1 113.7 107.6 120.3Q105 126.9 99.5 131.3Q94 135.8 88.1 139.7Q82.1 143.5 75.1 143.9Q68 144.3 60.9 143.9Q53.9 143.5 47.9 139.7Q42 135.8 36.5 131.3Q31 126.9 28.4 120.3Q25.9 113.7 24.1 106.8Q22.3 100 24.1 93.2Q25.9 86.3 28.4 79.7Q31 73.1 36.5 68.7Q42 64.2 47.9 60.3Q53.9 56.5 60.9 56.1Q68 55.7 75.1 56.1Q82.1 56.5 88.1 60.3Q94 64.2 99.5 68.7Q105 73.1 107.6 79.7Q110.1 86.3 111.9 93.2Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<path d="M100.3 92.5Q101.3 100 100.3 107.5Q99.2 115 94 120.6Q88.8 126.1 82.2 129.9Q75.7 133.8 68.1 133.1Q60.6 132.5 53.5 129.8Q46.4 127.1 42.2 120.8Q38 114.5 35.7 107.2Q33.3 100 35.7 92.8Q38 85.5 42.2 79.2Q46.4 72.9 53.5 70.2Q60.6 67.5 68.1 66.9Q75.7 66.2 82.2 70.1Q88.8 73.9 94 79.4Q99.2 85 100.3 92.5Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<path d="M89.8 94.7Q89.4 100 89.8 105.3Q90.1 110.7 85.7 113.7Q81.4 116.8 77.4 120.4Q73.5 123.9 68.3 122.4Q63.2 120.9 58 120.1Q52.7 119.2 50.7 114.3Q48.7 109.3 46.1 104.7Q43.4 100 46.1 95.3Q48.7 90.7 50.7 85.7Q52.7 80.8 58 79.9Q63.2 79.1 68.3 77.6Q73.5 76.1 77.4 79.6Q81.4 83.2 85.7 86.3Q90.1 89.3 89.8 94.7Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<path d="M79.3 97.1Q78.7 100 79.3 102.9Q80 105.8 77.3 107.1Q74.7 108.4 72.8 110.7Q71 112.9 68.3 111.7Q65.6 110.5 62.7 110.4Q59.7 110.4 59 107.5Q58.3 104.7 56.5 102.3Q54.7 100 56.5 97.7Q58.3 95.3 59 92.5Q59.7 89.6 62.7 89.6Q65.6 89.5 68.3 88.3Q71 87.1 72.8 89.3Q74.7 91.6 77.3 92.9Q80 94.2 79.3 97.1Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="68" cy="100" r="4" fill="#F5F5F7" fill-opacity=".7"/>
+<path d="M136 86L184 146V148.0A24 24 0 0 1 136 148.0Z" fill="#3A3A3C"/>
+<path d="M169.6 128H184V146Z" fill="#A1A1A6" fill-opacity=".7"/>
+<path d="M136 86L184 146" stroke="#636366" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M171.2 126.8L142.4 90.8" stroke="#F5F5F7" stroke-opacity=".85" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M136 30V148.0A24 24 0 0 0 184 148.0V30" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M131 30H189" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M177.5 113.8L153.5 83.8M161.1 86.2L153.5 83.8L154.1 91.8" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="204" y="58" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="17" fill="#F5F5F7" text-anchor="start" font-style="italic"><tspan fill="#FFD60A" font-weight="700">vu</tspan>lgaris</text>
+<text x="204" y="90" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="17" fill="#F5F5F7" text-anchor="start" font-style="italic"><tspan fill="#FFD60A" font-weight="700">mi</tspan>rabilis</text>
+<text x="204" y="122" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="17" fill="#F5F5F7" text-anchor="start" font-style="italic"><tspan fill="#FFD60A" font-weight="700">re</tspan>ttgeri</text>
+<text x="204" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="17" fill="#F5F5F7" text-anchor="start" font-style="italic"><tspan fill="#FFD60A" font-weight="700">in</tspan>constans</text>
+</svg>

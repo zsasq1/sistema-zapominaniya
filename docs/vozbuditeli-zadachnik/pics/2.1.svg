@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<title>Среда Эндо: протей бесцветный роится, E. coli малиновая с блеском</title>
+<circle cx="80" cy="100" r="66" fill="#1C1C1E" stroke="#636366" stroke-width="2"/><circle cx="80" cy="100" r="62" fill="#F9A8D4" fill-opacity=".35"/>
+<path d="M132 92.7Q134.5 100 132 107.3Q129.4 114.5 127.6 122Q125.9 129.5 119.8 134.2Q113.7 138.9 108.2 144.3Q102.7 149.6 95 150.3Q87.3 150.9 79.8 152.5Q72.2 154 65.4 150.4Q58.6 146.8 51.5 144Q44.3 141.2 40.5 134.5Q36.7 127.8 32.2 121.6Q27.7 115.4 28.1 107.7Q28.5 100 28.1 92.3Q27.7 84.6 32.2 78.4Q36.7 72.2 40.5 65.5Q44.3 58.8 51.5 56Q58.6 53.2 65.4 49.6Q72.2 46 79.8 47.5Q87.3 49.1 95 49.7Q102.7 50.4 108.2 55.7Q113.7 61.1 119.8 65.8Q125.9 70.5 127.6 78Q129.4 85.5 132 92.7Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<path d="M118.5 92.5Q120.6 100 118.5 107.5Q116.4 115.1 112.6 121.9Q108.7 128.7 101.9 132.6Q95.1 136.4 87.5 138.5Q80 140.6 72.5 138.5Q64.9 136.4 58.1 132.6Q51.3 128.7 47.4 121.9Q43.6 115.1 41.5 107.5Q39.4 100 41.5 92.5Q43.6 84.9 47.4 78.1Q51.3 71.3 58.1 67.4Q64.9 63.6 72.5 61.5Q80 59.4 87.5 61.5Q95.1 63.6 101.9 67.4Q108.7 71.3 112.6 78.1Q116.4 84.9 118.5 92.5Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<path d="M105.6 94Q106.2 100 105.6 106Q105.1 112.1 100.7 116.3Q96.3 120.5 91.3 123.8Q86.2 127.1 80.2 126.3Q74.2 125.5 68.4 123.6Q62.7 121.7 59.5 116.6Q56.4 111.4 54.3 105.7Q52.2 100 54.3 94.3Q56.4 88.6 59.5 83.4Q62.7 78.3 68.4 76.4Q74.2 74.5 80.2 73.7Q86.2 72.9 91.3 76.2Q96.3 79.5 100.7 83.7Q105.1 87.9 105.6 94Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<path d="M93.2 96.6Q92.4 100 93.2 103.4Q94 106.8 90.9 108.2Q87.7 109.7 85.6 112.5Q83.5 115.2 80.4 113.6Q77.2 112.1 73.8 112.1Q70.3 112.2 69.5 108.8Q68.8 105.4 66.6 102.7Q64.4 100 66.6 97.3Q68.8 94.6 69.5 91.2Q70.3 87.8 73.8 87.9Q77.2 87.9 80.4 86.4Q83.5 84.8 85.6 87.5Q87.7 90.3 90.9 91.8Q94 93.2 93.2 96.6Z" fill="#F5F5F7" fill-opacity=".1" stroke="#F5F5F7" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="80" cy="100" r="4" fill="#F5F5F7" fill-opacity=".7"/>
+<circle cx="240" cy="100" r="66" fill="#1C1C1E" stroke="#636366" stroke-width="2"/><circle cx="240" cy="100" r="62" fill="#F9A8D4" fill-opacity=".35"/>
+<circle cx="214" cy="72" r="10.5" fill="#BE123C"/><path d="M207.9 69.8A6.5 6.5 0 0 1 216.2 65.9" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="250" cy="64" r="9" fill="#BE123C"/><path d="M244.8 62.1A5.6 5.6 0 0 1 251.9 58.8" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="272" cy="92" r="10.5" fill="#BE123C"/><path d="M265.9 89.8A6.5 6.5 0 0 1 274.2 85.9" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="234" cy="96" r="10" fill="#BE123C"/><path d="M228.2 93.9A6.2 6.2 0 0 1 236.1 90.2" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="204" cy="110" r="9" fill="#BE123C"/><path d="M198.8 108.1A5.6 5.6 0 0 1 205.9 104.8" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="252" cy="124" r="10.5" fill="#BE123C"/><path d="M245.9 121.8A6.5 6.5 0 0 1 254.2 117.9" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="224" cy="134" r="8.5" fill="#BE123C"/><path d="M219 132.2A5.3 5.3 0 0 1 225.8 129" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="278" cy="124" r="7.5" fill="#BE123C"/><path d="M273.6 122.4A4.7 4.7 0 0 1 279.6 119.6" fill="none" stroke="#E5E7EB" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M208 58Q208 63 213 63Q208 63 208 68Q208 63 203 63Q208 63 208 58Z" fill="#E5E7EB"/>
+<path d="M280 78.5Q280 83 284.5 83Q280 83 280 87.5Q280 83 275.5 83Q280 83 280 78.5Z" fill="#E5E7EB"/>
+<path d="M245 111Q245 115 249 115Q245 115 245 119Q245 115 241 115Q245 115 245 111Z" fill="#E5E7EB"/>
+<text x="160" y="22" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="16" fill="#A1A1A6" text-anchor="middle">среда Эндо</text>
+<text x="80" y="189" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="17" fill="#F5F5F7" text-anchor="middle" font-style="italic"><tspan fill="#FFD60A" font-weight="700">P</tspan>roteus</text>
+<text x="240" y="189" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, Arial, sans-serif" font-size="17" fill="#F5F5F7" text-anchor="middle" font-style="italic">E. coli</text>
+</svg>

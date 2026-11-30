@@ -236,6 +236,11 @@ h1:focus { outline: none; }
 .mn-h { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--mn); font-size: 13px; font-weight: 600; }
 .mn-h .ic { width: 15px; height: 15px; }
 .mn-img { margin: 0; color: var(--text); font-size: 14px; line-height: 1.45; }
+/* поясняющая картинка ветки: карточка шире, место под картинку занято заранее — раскрытие не прыгает */
+.ncol.has-pic .node { width: 288px; max-width: 288px; }
+.pic { margin: 4px 0 2px; aspect-ratio: 320 / 200; border-radius: 10px; overflow: hidden; background: #0e0e10; }
+.pic img { display: block; width: 100%; height: 100%; }
+.flash-mn .pic { width: 100%; max-width: 440px; }
 .mn-key { margin: 0; font-size: 15px; line-height: 1.5; }
 .mn-key b { font-weight: 600; }
 .hint-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;

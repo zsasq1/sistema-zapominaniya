@@ -18,6 +18,15 @@ use std::sync::OnceLock;
 struct RawTopic {
     folder: String,
     data: RawData,
+    /// картинки-образы: код узла → файл и подпись
+    #[serde(default)]
+    pics: HashMap<String, Pic>,
+}
+
+#[derive(Deserialize)]
+struct Pic {
+    file: String,
+    alt: String,
 }
 
 #[derive(Deserialize)]
@@ -119,6 +128,14 @@ struct Topic {
     els: Vec<El>,
     idx: HashMap<String, usize>,
     trees: Vec<TreeView>,
+    pics: HashMap<String, Pic>,
+}
+
+impl Topic {
+    /// картинка группы: (адрес, подпись); файлы лежат на сайте в <slug>/pics/
+    fn pic(&self, code: &str) -> Option<(String, String)> {
+        self.pics.get(code).map(|p| (format!("{}/pics/{}.svg", self.slug, p.file), p.alt.clone()))
+    }
 }
 
 fn sval(v: &Value) -> String {
@@ -239,6 +256,7 @@ fn build(raw: RawTopic) -> Topic {
         els,
         idx,
         trees,
+        pics: raw.pics,
     }
 }
 
@@ -807,11 +825,13 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
     let tag = format!("{}{}", prefix(&form), code);
     let rule = if leaf { None } else { rule_text(node) };
     let image = node.image.clone();
+    let pic = topic.pic(&code);
     let weak = leaf.then(|| {
         let ids: Vec<String> = node.items.iter().map(sval).collect();
         Memo::new(move |_| ctx.errors.with(|e| ids.iter().filter(|i| e.contains_key(*i)).count()))
     });
     let class = format!("node {}{}", if leaf { "leaf" } else { "inner" }, if root { " root" } else { "" });
+    let ncol = if pic.is_some() { "ncol has-pic" } else { "ncol" };
     let card = view! {
         <button class=class class:open=move || is_open.get() on:click=toggle aria-expanded=move || is_open.get().to_string()>
             <span class="head">
@@ -866,13 +886,23 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
             view! {
                 <div class="mnemo">
                     <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
+                    {pic.clone().map(|(src, alt)| pic_view(src, alt))}
                     <p class="mn-img">{img}</p>
                 </div>
             }
             .into_any(),
         )
     };
-    view! { <div class="row"><div class="ncol">{card}{mnemo}</div>{kids}</div> }.into_any()
+    view! { <div class="row"><div class=ncol>{card}{mnemo}</div>{kids}</div> }.into_any()
+}
+
+/// поясняющая картинка; место под неё занято заранее (aspect-ratio), поэтому раскрытие не прыгает
+fn pic_view(src: String, alt: String) -> impl IntoView {
+    view! {
+        <figure class="pic">
+            <img src=src alt=alt.clone() title=alt width="320" height="200" loading="lazy" decoding="async"/>
+        </figure>
+    }
 }
 
 fn kids_view(ctx: Ctx, node: &'static Node, code: &str) -> AnyView {
@@ -1078,6 +1108,7 @@ fn Cards(ctx: Ctx) -> impl IntoView {
             let other = el.other(&form).to_string();
             let path = tv.paths.get(&el.id).map(|p| (format!("{}{}", prefix(&form), p.code), p.labels.join(" → ")));
             let mn = tv.paths.get(&el.id).map(|p| (p.cue.clone(), p.anchor.clone(), p.image.clone()));
+            let pic = tv.paths.get(&el.id).and_then(|p| topic.pic(&p.code));
             view! {
                 <div class="flash-a">
                     {if rev {
@@ -1114,6 +1145,7 @@ fn Cards(ctx: Ctx) -> impl IntoView {
                                         </p>
                                     }
                                 })}
+                                {pic.clone().map(|(src, alt)| pic_view(src, alt))}
                                 {(!image.is_empty()).then(|| view! { <p class="mn-img">{image.clone()}</p> })}
                             </div>
                         }
