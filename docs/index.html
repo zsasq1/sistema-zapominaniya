@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Карты запоминания</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Карты знаний</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
-<link rel="stylesheet" href="./style-ea49ae6d247ddca7.css" integrity="sha384-oOyv3aUnGK4tDmPpSpXShhag1ERD49t38RM0/2A9/3EOGT3mgyaRHQ4OYMeWIGu8"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./style-55a9bfd31f7d1a93.css" integrity="sha384-gGWpq1/1Jncf6QMWxglb6Cq8vMCyN8790DRggeeqeQAMevvWPTSHFI6l/trDM8pN"/>
 
 <script type="module">
-import init, * as bindings from './karta-ec400cc42fa9a287.js';
+import init, * as bindings from './karta-d41d2000251f4a3f.js';
 
-const wasm = await init({ module_or_path: './karta-bd9e605599c03ae0_bg.wasm' });
+const wasm = await init({ module_or_path: './karta-9e3f007d0d707e2b_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -21,9 +23,9 @@ window.wasmBindings = bindings;
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
-<link rel="modulepreload" href="./karta-ec400cc42fa9a287.js" crossorigin="anonymous" integrity="sha384-XxCKfin+raOtZ04Be0Dqn/fbhkO3a5CilEYgV8k1hNVwMplv8OgWxAvi/Z1d7pn7"><link rel="preload" href="./karta-bd9e605599c03ae0_bg.wasm" crossorigin="anonymous" integrity="sha384-IOGmPeb+WiapNWZ1EWnmDAQGATB96UsNXuL/6KCNOuLB5+nt8Exl5LWZaXzZ1DoE" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="./karta-d41d2000251f4a3f.js" crossorigin="anonymous" integrity="sha384-5g2iJ+oqL3JGKiyDNA6mDeU1nqp0QTkdUfMRnsOf7Ndx3uuhzjwAWV5gNgDJB/Hu"><link rel="preload" href="./karta-9e3f007d0d707e2b_bg.wasm" crossorigin="anonymous" integrity="sha384-02GaLDfvj0e7XzA3BFZBz3aoRdMqC9C5qtlTil1NwUVouMMZ5Wcg7533fDE32d2h" as="fetch" type="application/wasm"></head>
 <body>
-<div id="boot">Загрузка карты…</div>
+<div id="boot">Загрузка</div>
 <noscript>Для сайта нужен браузер с JavaScript и WebAssembly.</noscript>
 </body>
 </html>

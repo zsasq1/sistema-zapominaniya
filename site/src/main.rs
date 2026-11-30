@@ -387,7 +387,7 @@ fn focus_heading() {
     request_animation_frame(|| {
         if let Some(h) = web_sys::window()
             .and_then(|w| w.document())
-            .and_then(|d| d.query_selector(".title h1").ok().flatten())
+            .and_then(|d| d.query_selector(".phead h1").ok().flatten())
             .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
         {
             let _ = h.focus();
@@ -398,7 +398,24 @@ fn focus_heading() {
 // ---------- значки (контуры в стиле Lucide, 24×24) ----------
 
 const I_CHEVRON: &[&str] = &["m9 18 6-6-6-6"];
-const I_BACK: &[&str] = &["m12 19-7-7 7-7", "M19 12H5"];
+const I_LEFT: &[&str] = &["m15 18-6-6 6-6"];
+const I_DOWN: &[&str] = &["m6 9 6 6 6-6"];
+const I_MAP: &[&str] = &[
+    "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z",
+    "M15 5.764v15",
+    "M9 3.236v15",
+];
+const I_EYE_OFF: &[&str] = &[
+    "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+    "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+    "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+    "m2 2 20 20",
+];
+const I_LAYERS: &[&str] = &[
+    "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+    "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+    "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+];
 const I_CHECK: &[&str] = &["M20 6 9 17l-5-5"];
 const I_X: &[&str] = &["M18 6 6 18", "m6 6 12 12"];
 const I_FILE: &[&str] = &["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4"];
@@ -464,19 +481,33 @@ fn Home() -> impl IntoView {
     view! {
         <div class="wrap">
             <header class="hero">
-                <p class="eyebrow">"Система запоминания"</p>
                 <h1>"Карты знаний"</h1>
                 <p class="lead">
-                    "Каждая тема — дерево. Нажмите на группу, и справа раскроются её 2–3 ветки, а в конце — сами термины. Правила проверены на всех терминах, исключений нет."
+                    "Каждая тема — дерево. Группа делится на 2–3 ветки по признаку, который можно проверить, и без исключений. Раскрывайте его слева направо и запоминайте по мнемоникам."
                 </p>
-                <ol class="how">
-                    <li><b>"Карта"</b>"открываете группы слева направо и видите, как устроена тема"</li>
-                    <li><b>"Вспомнить"</b>"термины скрыты: вспоминаете, открываете и отмечаете себя"</li>
-                    <li><b>"Карточки"</b>"повторение: то, что не знали, выпадает чаще"</li>
-                </ol>
             </header>
-            <main class="topics">{topics().iter().map(topic_card).collect_view()}</main>
-            <footer class="foot">"Отметки «не знал» сохраняются в этом браузере."</footer>
+            <ul class="modes" aria-label="Режимы">
+                <li>
+                    {icon(I_MAP)}
+                    <b>"Карта"</b>
+                    <span>"Как устроена тема и как запомнить каждую группу."</span>
+                </li>
+                <li>
+                    {icon(I_EYE_OFF)}
+                    <b>"Вспомнить"</b>
+                    <span>"Термины скрыты: вспоминаете по подсказке и отмечаете себя."</span>
+                </li>
+                <li>
+                    {icon(I_LAYERS)}
+                    <b>"Карточки"</b>
+                    <span>"Повторение: то, что не знали, выпадает чаще."</span>
+                </li>
+            </ul>
+            <section class="topics" aria-labelledby="topics-h">
+                <h2 id="topics-h" class="sect">"Темы"</h2>
+                {topics().iter().map(topic_card).collect_view()}
+            </section>
+            <footer class="foot">"Отметки «не знал» хранятся только в этом браузере."</footer>
         </div>
     }
 }
@@ -484,25 +515,26 @@ fn Home() -> impl IntoView {
 fn topic_card(t: &'static Topic) -> impl IntoView {
     let tv = &t.trees[0];
     let f = tv.tree.formula.clone().unwrap_or_default();
+    let (slogan, _) = split_phrase(f.phrase.as_deref().unwrap_or(""));
     let weak = load_errors(&t.slug).len();
     let meta = format!(
-        "{} · {} · глубина {}",
+        "{} · {} · {}",
         plural(t.els.len(), "термин", "термина", "терминов"),
         plural(tv.leaves, "группа", "группы", "групп"),
-        tv.depth
+        plural(tv.depth, "уровень", "уровня", "уровней")
     );
     view! {
         <article class="topic">
-            <h2><a href=mode_href(&t.slug, Mode::Map)>{t.title.clone()}</a></h2>
-            <p class="meta">
-                {meta}
+            <div class="topic-head">
+                <h3><a href=mode_href(&t.slug, Mode::Map)>{t.title.clone()}</a></h3>
                 {(weak > 0).then(|| view! { <span class="chip weak">{format!("слабых: {weak}")}</span> })}
-            </p>
-            {f.phrase.map(|p| view! { <p class="phrase">{p}</p> })}
+            </div>
+            <p class="meta">{meta}</p>
+            {(!slogan.is_empty()).then(|| view! { <p class="slogan">{icon(I_BULB)}<span>{slogan}</span></p> })}
             <div class="links">
-                <a class="btn primary" href=mode_href(&t.slug, Mode::Map)>"Открыть карту" {icon(I_CHEVRON)}</a>
-                <a class="btn ghost" href=format!("{}/shpargalka.pdf", t.slug) target="_blank">{icon(I_FILE)} "Шпаргалка A4"</a>
-                <a class="btn ghost" href=format!("{}/kartochki.pdf", t.slug) target="_blank">{icon(I_FILE)} "Карточки для печати"</a>
+                <a class="btn primary" href=mode_href(&t.slug, Mode::Map)>"Открыть"</a>
+                <a class="link" href=format!("{}/shpargalka.pdf", t.slug) target="_blank">{icon(I_FILE)} "Шпаргалка A4"</a>
+                <a class="link" href=format!("{}/kartochki.pdf", t.slug) target="_blank">{icon(I_FILE)} "Карточки для печати"</a>
             </div>
         </article>
     }
@@ -543,34 +575,31 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         ctx.active.set(None);
     });
 
-    // вкладки режимов: активная подсвечивается копией ряда, которую открывает clip-path
+    // режимы — сегментированный переключатель: бегунок сдвигается transform-ом под выбранный пункт
     let slug = topic.slug.clone();
     let links = MODES
         .iter()
         .map(|&(m, text)| {
             view! {
-                <a class="tab" href=mode_href(&slug, m) aria-current=move || (mode.get() == m).then_some("page")>
+                <a class="seg-item" href=mode_href(&slug, m) aria-current=move || (mode.get() == m).then_some("page")>
                     {text}
                 </a>
             }
         })
         .collect_view();
-    let copy = MODES.iter().map(|&(_, text)| view! { <span class="tab">{text}</span> }).collect_view();
-    let clip = move || {
-        let i = mode.get().index() as f64;
-        format!("clip-path: inset(0 {:.3}% 0 {:.3}% round 9px)", (2.0 - i) * 100.0 / 3.0, i * 100.0 / 3.0)
-    };
+    let thumb = move || format!("transform: translateX({}%)", mode.get().index() * 100);
 
     let langs = (topic.trees.len() > 1).then(|| {
         view! {
-            <div class="seg" role="group" aria-label="Язык терминов">
+            <div class="seg" role="group" aria-label="Язык терминов" style=format!("--n:{}", topic.trees.len())>
+                <span class="thumb" aria-hidden="true" style=move || format!("transform: translateX({}%)", ctx.form.get() * 100)></span>
                 {topic
                     .trees
                     .iter()
                     .enumerate()
                     .map(|(i, t)| {
                         view! {
-                            <button class:on=move || ctx.form.get() == i aria-pressed=move || (ctx.form.get() == i).to_string() on:click=move |_| ctx.form.set(i)>
+                            <button class="seg-item" class:on=move || ctx.form.get() == i aria-pressed=move || (ctx.form.get() == i).to_string() on:click=move |_| ctx.form.set(i)>
                                 {form_name(&t.form)}
                             </button>
                         }
@@ -588,10 +617,12 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         view! {
             <details class="formula">
                 <summary>
+                    <span class="f-ic">{icon(I_BULB)}</span>
                     <span class="fsum">
                         <b>"Как запомнить тему"</b>
                         {(!slogan.is_empty()).then(|| view! { <span class="fphrase">{slogan.clone()}</span> })}
                     </span>
+                    <span class="f-chev">{icon(I_DOWN)}</span>
                 </summary>
                 <div class="fbody">
                     {explain.map(|e| view! { <p class="fexpl">{e}</p> })}
@@ -639,25 +670,24 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
     );
     view! {
         <div class="page">
-            <header class="bar">
-                <a class="back" href="#/">{icon(I_BACK)} "Все темы"</a>
-                <div class="title">
-                    <h1 tabindex="-1">{topic.title.clone()}</h1>
-                    <p class="sub">{sub}</p>
-                </div>
-                <div class="pdfs">
-                    <a class="btn small ghost" href=format!("{}/shpargalka.pdf", topic.slug) target="_blank">{icon(I_FILE)} "Шпаргалка"</a>
-                    <a class="btn small ghost" href=format!("{}/kartochki.pdf", topic.slug) target="_blank">{icon(I_FILE)} "Карточки PDF"</a>
-                </div>
-            </header>
-            <div class="modebar">
-                <nav class="tabs" aria-label="Режим">
-                    <div class="tabs-row">{links}</div>
-                    <div class="tabs-row tabs-on" aria-hidden="true" style=clip>{copy}</div>
+            <header class="nav">
+                <a class="back" href="#/" aria-label="Все темы">{icon(I_LEFT)}<span class="back-t">"Темы"</span></a>
+                <nav class="seg tabs" aria-label="Режим" style="--n:3">
+                    <span class="thumb" aria-hidden="true" style=thumb></span>
+                    {links}
                 </nav>
-                {langs}
-            </div>
-            {formula}
+                <span class="nav-end" aria-hidden="true"></span>
+            </header>
+            <section class="phead">
+                <h1 tabindex="-1">{topic.title.clone()}</h1>
+                <p class="sub">{sub}</p>
+                <div class="phead-row">
+                    {langs}
+                    <a class="link" href=format!("{}/shpargalka.pdf", topic.slug) target="_blank">{icon(I_FILE)} "Шпаргалка"</a>
+                    <a class="link" href=format!("{}/kartochki.pdf", topic.slug) target="_blank">{icon(I_FILE)} "Карточки PDF"</a>
+                </div>
+            </section>
+            <div class="formula-wrap">{formula}</div>
             <main>{body}</main>
         </div>
     }
@@ -683,9 +713,9 @@ fn map_view(ctx: Ctx) -> impl IntoView {
     };
     let hint = move || {
         if recall.get() {
-            "Термины скрыты. Откройте группу и вспомните её термины; розовая метка рядом с «?» — подсказка из мнемоники. Нажмите «?», чтобы проверить себя."
+            "Термины скрыты. Вспомните каждый по жёлтой подсказке и нажмите на карточку, чтобы проверить себя."
         } else {
-            "Нажмите на группу — справа раскроются её ветки, а под ней появится «Как запомнить». Розовая метка у термина — его буквы в мнемонике. Нажмите на термин — появится описание."
+            "Нажмите на группу — справа раскроются её ветки. Жёлтая метка у термина — его часть мнемоники."
         }
     };
     let progress = move || {
@@ -711,15 +741,15 @@ fn map_view(ctx: Ctx) -> impl IntoView {
                             format!("Отмечено {n} из {total} · вспомнили {ok}")
                         }}
                     </span>
-                    <button class="btn small" on:click=restart>{icon(I_RESET)} "Заново"</button>
+                    <button class="tbtn" on:click=restart>{icon(I_RESET)} "Заново"</button>
                 </div>
             }
         })
     };
     view! {
         <div class="tools">
-            <button class="btn small" on:click=expand_all>{icon(I_EXPAND)} "Раскрыть всё"</button>
-            <button class="btn small" on:click=collapse>{icon(I_COLLAPSE)} "Свернуть"</button>
+            <button class="tbtn" on:click=expand_all>{icon(I_EXPAND)} "Раскрыть всё"</button>
+            <button class="tbtn" on:click=collapse>{icon(I_COLLAPSE)} "Свернуть"</button>
             <span class="legend">
                 <span class="sw inner" aria-hidden="true"></span>
                 "делится дальше"
@@ -905,7 +935,7 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
                     <span class="q">"?"</span>
                     {(!c.is_empty()).then(|| view! { <span class="cue" title="часть мнемоники">{c.clone()}</span> })}
                 </span>
-                <span class="qhint">"вспомните и нажмите"</span>
+                <span class="qhint">"Нажмите, чтобы проверить"</span>
             }
             .into_any()
         } else {
@@ -1099,12 +1129,13 @@ fn Cards(ctx: Ctx) -> impl IntoView {
     view! {
         <div class="cards">
             <div class="cards-top">
-                <div class="seg" role="group" aria-label="Направление">
-                    <button class:on=move || !reverse.get() aria-pressed=move || (!reverse.get()).to_string() on:click=move |_| { reverse.set(false); shown.set(false); }>
-                        "термин → ответ"
+                <div class="seg" role="group" aria-label="Направление" style="--n:2">
+                    <span class="thumb" aria-hidden="true" style=move || format!("transform: translateX({}%)", if reverse.get() { 100 } else { 0 })></span>
+                    <button class="seg-item" class:on=move || !reverse.get() aria-pressed=move || (!reverse.get()).to_string() on:click=move |_| { reverse.set(false); shown.set(false); }>
+                        "Термин → ответ"
                     </button>
-                    <button class:on=move || reverse.get() aria-pressed=move || reverse.get().to_string() on:click=move |_| { reverse.set(true); shown.set(false); }>
-                        "описание → термин"
+                    <button class="seg-item" class:on=move || reverse.get() aria-pressed=move || reverse.get().to_string() on:click=move |_| { reverse.set(true); shown.set(false); }>
+                        "Описание → термин"
                     </button>
                 </div>
                 <p class="score" aria-live="polite">
