@@ -120,17 +120,27 @@ h1:focus { outline: none; }
 .seg button.on { background: var(--eosin-soft); color: var(--eosin); font-weight: 600; }
 
 .formula { padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line-soft); font-size: 14px; }
-.formula summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.formula summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; min-height: 40px; }
 .formula summary::-webkit-details-marker { display: none; }
 .formula summary::before { content: "▸"; flex: none; color: var(--hema); font-size: 14px; display: inline-block; transition: transform 200ms var(--ease-out); }
+.fsum { display: flex; gap: 8px; align-items: baseline; min-width: 0; flex: 1 1 auto; }
+.fsum b { flex: none; color: var(--hema); font-weight: 600; font-size: 15px; }
 .formula:not([open]) .fphrase { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .formula[open] summary::before { transform: rotate(90deg); }
 .formula[open] .fbody { animation: drop-in 200ms var(--ease-out) both; }
-.fbody { display: grid; gap: 4px; padding: 6px 0 4px 20px; }
+.fbody { display: grid; gap: 14px; padding: 6px 0 8px 20px; max-width: 760px; }
+.fbody p { margin: 0; }
+.fexpl { font-size: 15px; line-height: 1.55; }
+.fsec { display: grid; gap: 5px; }
+.flab { font: 600 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .fcode { font: 600 13px/1.45 var(--f-mono); color: var(--hema); overflow-wrap: anywhere; }
 .fphrase { font-style: italic; color: var(--ink); }
-.fabbr { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.fabbr { font: 600 13px/1.45 var(--f-mono); color: var(--hema); overflow-wrap: anywhere; }
 .fnote { color: var(--muted); }
+.akey { margin: 2px 0 0; display: grid; gap: 4px; }
+.akey div { display: grid; grid-template-columns: minmax(72px, max-content) minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.akey dt { font: 600 13px/1.45 var(--f-mono); color: var(--eosin); }
+.akey dd { margin: 0; line-height: 1.45; }
 
 .swap { animation: fade-in 200ms var(--ease-out) both; }
 
@@ -152,6 +162,7 @@ h1:focus { outline: none; }
 .map { --y: 22px; --gap: 10px; overflow: auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
   -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .row { display: flex; align-items: flex-start; width: max-content; }
+.ncol { display: grid; justify-items: start; align-content: start; gap: 6px; }
 /* линии: от середины первой строки карточки (--y) к веткам справа */
 .kids { display: flex; flex-direction: column; gap: var(--gap); margin-left: 24px; position: relative;
   scroll-margin: calc(var(--bar-h) + 12px) 16px 12px; }
@@ -168,7 +179,7 @@ h1:focus { outline: none; }
 .kids > .row:last-child::after { bottom: auto; height: var(--y); }
 .kids > .row:only-child::after { display: none; }
 
-.node { display: grid; gap: 3px; text-align: left; cursor: pointer; width: max-content; min-width: 140px; max-width: 224px;
+.node { display: grid; gap: 3px; text-align: left; cursor: pointer; width: max-content; min-width: 200px; max-width: 240px;
   padding: 10px 12px 8px; border-radius: 13px; background: var(--surface); border: 1.5px solid var(--line); border-left-width: 5px; box-shadow: var(--shadow);
   transition: transform var(--t-press) var(--ease-out), background-color 200ms ease, border-color 200ms ease; }
 .node:active { transform: scale(0.97); }
@@ -176,7 +187,7 @@ h1:focus { outline: none; }
 .node.leaf { border-left-color: var(--eosin); }
 .node.open.inner { background: var(--hema-soft); border-color: var(--hema); }
 .node.open.leaf { background: var(--eosin-soft); border-color: var(--eosin); }
-.node.root, .node.root.open { background: var(--hema); border-color: var(--hema); color: var(--on-hema); min-width: 156px; }
+.node.root, .node.root.open { background: var(--hema); border-color: var(--hema); color: var(--on-hema); }
 .node.root .cnt { background: var(--on-hema); color: var(--hema); }
 .node.root .anc, .node.root .rule, .node.root .tag, .node.root .chev { color: var(--on-hema); }
 .node.root .rule, .node.root .tag { opacity: .85; }
@@ -187,7 +198,6 @@ h1:focus { outline: none; }
 .anc { color: var(--eosin); font-size: 13px; font-weight: 500; line-height: 1.3; }
 .rule { color: var(--muted); font-size: 12.5px; line-height: 1.3; }
 .rule::before { content: "делим: "; }
-.img { color: var(--muted); font-size: 12.5px; font-style: italic; line-height: 1.4; animation: fade-in 200ms var(--ease-out) both; }
 .badge { justify-self: start; font-size: 12px; color: var(--eosin); border: 1px solid var(--eosin); border-radius: 6px; padding: 0 5px; }
 .weak { justify-self: start; font-size: 12px; font-weight: 600; color: var(--no); background: var(--no-soft); border-radius: 6px; padding: 0 6px; }
 .foot-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1px; }
@@ -197,6 +207,23 @@ h1:focus { outline: none; }
 .node.open .chev .ic { transform: rotate(180deg); }
 .node.leaf .chev { color: var(--eosin); }
 
+/* «Как запомнить»: образ группы под её карточкой */
+/* ширина блока = ширина карточки: width 0 + min-width 100% не даёт ему раздвигать колонку */
+.mnemo { display: grid; gap: 4px; width: 0; min-width: 100%; padding: 8px 11px 10px; border-radius: 11px;
+  background: var(--surface); border: 1.5px dashed var(--eosin); animation: drop-in 200ms var(--ease-out) both; }
+.mn-h { margin: 0; display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--eosin); }
+.mn-h .ic { width: 15px; height: 15px; }
+.mn-img { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.mn-key { margin: 0; font-size: 15px; line-height: 1.5; }
+.mn-key b { font-weight: 600; }
+.hint-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 11px; border-radius: 9px; cursor: pointer;
+  border: 1.5px dashed var(--eosin); background: transparent; color: var(--eosin); font-size: 13px; font-weight: 500;
+  transition: transform var(--t-press) var(--ease-out), background-color 200ms ease; animation: fade-in 180ms var(--ease-out) both; }
+.hint-btn:active { transform: scale(0.97); }
+.hint-btn .ic { width: 15px; height: 15px; }
+.cue { justify-self: start; display: inline-flex; align-items: center; font: 600 12.5px/1.6 var(--f-body); color: var(--eosin);
+  background: var(--eosin-soft); border-radius: 6px; padding: 0 7px; white-space: nowrap; }
+.qrow { display: flex; align-items: center; gap: 8px; }
 .term { display: grid; gap: 6px; width: max-content; min-width: 124px; max-width: 264px; padding: 8px 11px; border-radius: 11px;
   background: var(--surface); border: 1.5px solid var(--eosin-soft); box-shadow: var(--shadow);
   transition: border-color 200ms ease, background-color 200ms ease; }
@@ -247,6 +274,8 @@ h1:focus { outline: none; }
 .flash-other { color: var(--muted); }
 .flash-def { line-height: 1.55; }
 .flash-path { font-size: 14px; color: var(--muted); }
+.flash-mn { width: auto; min-width: 0; margin-top: 4px; padding: 10px 13px 12px; }
+.flash-mn .mn-img { font-size: 15px; line-height: 1.55; }
 .flash-actions { display: flex; gap: 10px; justify-content: center; }
 .flash-actions .btn { flex: 1 1 0; max-width: 220px; min-height: 52px; font-size: 16px; }
 .keys { margin: 0; text-align: center; color: var(--muted); font-size: 13px; }
@@ -263,6 +292,7 @@ h1:focus { outline: none; }
   .tab:hover { color: var(--ink); }
   .topic h2 a:hover { color: var(--hema); }
   .seg button:hover { color: var(--ink); }
+  .hint-btn:hover { background: var(--eosin-soft); }
   .formula summary:hover .fphrase { color: var(--hema); }
 }
 @media (hover: none) { .keys { display: none; } }
@@ -277,8 +307,8 @@ h1:focus { outline: none; }
 
 /* ---------- уменьшить движение: только проявления, без сдвигов ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .kids > .row, .topic, .flash-face, .flash-a, .def, .judge, .progress-row, .formula[open] .fbody { animation-name: fade-in; }
+  .kids > .row, .topic, .flash-face, .flash-a, .def, .judge, .progress-row, .formula[open] .fbody, .mnemo { animation-name: fade-in; }
   .kids > .row, .topic { animation-delay: 0ms !important; }
-  .btn:active, .node:active, .term-btn:active, .seg button:active, .judge button:active { transform: none; }
+  .btn:active, .node:active, .term-btn:active, .seg button:active, .judge button:active, .hint-btn:active { transform: none; }
   .chev .ic, .tabs-on, .fill, .formula summary::before { transition-duration: 0ms; }
 }

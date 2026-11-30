@@ -8,7 +8,8 @@
 Ошибки (код выхода 1): пересечения групп, элементы вне групп, не 2–3 ребёнка, пустая группа,
 неверные заявленные items/count/формула, дубли id.
 Предупреждения: лист больше 5 без пометки no_rule, лист меньше 3.
-Подсказки: нет якоря / образа / аббревиатуры / фразы.
+Подсказки: нет якоря / образа / расшифровки (key) / аббревиатуры / фразы.
+key листа — {id элемента: часть мнемоники}, например {"13": "Ти"}: id обязан быть из этого листа.
 """
 import argparse
 import sys
@@ -61,6 +62,13 @@ def check_tree(data, form, write):
                 errors.append(f"{where}: заявлены items {node['items']}, а по правилам выходит {ids}")
             if write:
                 node["items"] = ids
+            key = node.get("key") or {}
+            stray = [k for k in key if k not in set(map(str, ids))]
+            if stray:
+                errors.append(f"{where}: расшифровка (key) называет элементы не из этой группы: {stray}")
+            missing = [i for i in ids if str(i) not in key]
+            if code and missing:
+                hints.append(f"{where}: нет расшифровки мнемоники (key) для {missing}")
             if node.get("no_rule") and not node.get("image"):
                 hints.append(f"{where}: лист «без правила» — нужен образ (image)")
         if "count" in node and not write and node["count"] != len(group):

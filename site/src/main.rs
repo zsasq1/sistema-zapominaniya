@@ -49,6 +49,9 @@ struct Formula {
     code: Option<String>,
     abbr: Option<String>,
     phrase: Option<String>,
+    /// расшифровка аббревиатуры: [кусок, что значит]
+    #[serde(default)]
+    abbr_key: Vec<(String, String)>,
 }
 
 #[derive(Deserialize)]
@@ -63,6 +66,10 @@ struct Node {
     #[serde(default)]
     children: Vec<Node>,
     no_rule: Option<bool>,
+    /// расшифровка мнемоники листа: id элемента → его часть мнемоники («Ти», «Б — козы»),
+    /// в порядке самой мнемоники (serde_json с preserve_order сохраняет порядок)
+    #[serde(default)]
+    key: serde_json::Map<String, Value>,
 }
 
 // ---------- подготовленные темы ----------
@@ -91,6 +98,10 @@ struct Path {
     labels: Vec<String>,
     anchor: String,
     code: String,
+    /// часть мнемоники, которая указывает на этот термин
+    cue: String,
+    /// образ (сценка) конечной группы
+    image: String,
 }
 
 struct TreeView {
@@ -125,6 +136,19 @@ fn count(n: &Node) -> usize {
     if n.children.is_empty() { n.items.len() } else { n.children.iter().map(count).sum() }
 }
 
+/// «Лозунг»: объяснение → («Лозунг», объяснение)
+fn split_phrase(p: &str) -> (String, Option<String>) {
+    let p = p.trim();
+    if p.starts_with('«') {
+        if let Some(end) = p.find('»') {
+            let (head, rest) = p.split_at(end + '»'.len_utf8());
+            let rest = rest.trim_start_matches([':', ' ', '—']).trim();
+            return (head.to_string(), (!rest.is_empty()).then(|| rest.to_string()));
+        }
+    }
+    (p.to_string(), None)
+}
+
 fn rule_text(n: &Node) -> Option<String> {
     match &n.rule {
         Some(Value::String(s)) if !s.trim().is_empty() => Some(s.clone()),
@@ -145,7 +169,18 @@ fn walk(n: &Node, code: &str, labels: &mut Vec<String>, out: &mut HashMap<String
         *leaves += 1;
         *depth = (*depth).max(d);
         for it in &n.items {
-            out.insert(sval(it), Path { labels: labels.clone(), anchor: n.anchor.clone().unwrap_or_default(), code: code.to_string() });
+            let id = sval(it);
+            let cue = n.key.get(&id).map(sval).unwrap_or_default();
+            out.insert(
+                id,
+                Path {
+                    labels: labels.clone(),
+                    anchor: n.anchor.clone().unwrap_or_default(),
+                    code: code.to_string(),
+                    cue,
+                    image: n.image.clone().unwrap_or_default(),
+                },
+            );
         }
         return;
     }
@@ -370,6 +405,11 @@ const I_FILE: &[&str] = &["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2
 const I_RESET: &[&str] = &["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5"];
 const I_EXPAND: &[&str] = &["m7 15 5 5 5-5", "m7 9 5-5 5 5"];
 const I_COLLAPSE: &[&str] = &["m7 20 5-5 5 5", "m7 4 5 5 5-5"];
+const I_BULB: &[&str] = &[
+    "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5",
+    "M9 18h6",
+    "M10 22h4",
+];
 const I_EYE: &[&str] = &[
     "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
     "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
@@ -543,16 +583,43 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         let tv = &topic.trees[ctx.form.get()];
         let f = tv.tree.formula.clone().unwrap_or_default();
         let note = tv.tree.root.note.clone();
-        let summary = f.phrase.clone().unwrap_or_else(|| "Формула дерева".into());
+        let (slogan, explain) = split_phrase(f.phrase.as_deref().unwrap_or(""));
+        let akey = f.abbr_key.clone();
         view! {
             <details class="formula">
                 <summary>
-                    <span class="fphrase">{summary}</span>
+                    <span class="fsum">
+                        <b>"Как запомнить тему"</b>
+                        {(!slogan.is_empty()).then(|| view! { <span class="fphrase">{slogan.clone()}</span> })}
+                    </span>
                 </summary>
                 <div class="fbody">
-                    {f.code.map(|c| view! { <span class="fcode" title="Сколько терминов в каждой группе">{c}</span> })}
-                    {f.abbr.map(|a| view! { <span class="fabbr">{a}</span> })}
-                    {note.map(|n| view! { <span class="fnote">{n}</span> })}
+                    {explain.map(|e| view! { <p class="fexpl">{e}</p> })}
+                    {f.abbr.map(|a| {
+                        view! {
+                            <div class="fsec">
+                                <p class="flab">"Сокращение"</p>
+                                <p class="fabbr">{a}</p>
+                                {(!akey.is_empty()).then(|| {
+                                    view! {
+                                        <dl class="akey">
+                                            {akey.iter().map(|(k, v)| view! { <div><dt>{k.clone()}</dt><dd>{v.clone()}</dd></div> }).collect_view()}
+                                        </dl>
+                                    }
+                                })}
+                            </div>
+                        }
+                    })}
+                    {f.code.map(|c| {
+                        view! {
+                            <div class="fsec">
+                                <p class="flab">"Числа"</p>
+                                <p class="fcode">{c}</p>
+                                <p class="fnote">"Сколько терминов в группе; в скобках — на какие группы она делится дальше."</p>
+                            </div>
+                        }
+                    })}
+                    {note.map(|n| view! { <p class="fnote">{n}</p> })}
                 </div>
             </details>
         }
@@ -616,9 +683,9 @@ fn map_view(ctx: Ctx) -> impl IntoView {
     };
     let hint = move || {
         if recall.get() {
-            "Термины скрыты. Откройте группу, вспомните её термины и нажмите «?», чтобы проверить себя."
+            "Термины скрыты. Откройте группу и вспомните её термины; розовая метка рядом с «?» — подсказка из мнемоники. Нажмите «?», чтобы проверить себя."
         } else {
-            "Нажмите на группу — справа раскроются её ветки. Нажмите на термин — появится описание."
+            "Нажмите на группу — справа раскроются её ветки, а под ней появится «Как запомнить». Розовая метка у термина — его буквы в мнемонике. Нажмите на термин — появится описание."
         }
     };
     let progress = move || {
@@ -694,7 +761,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
                         .and_then(|w| w.inner_width().ok())
                         .and_then(|v| v.as_f64())
                         .is_some_and(|w| w < 700.0);
-                    let target = el.next_element_sibling().unwrap_or(el);
+                    let target = el.parent_element().and_then(|p| p.next_element_sibling()).unwrap_or(el);
                     let pos = if narrow { web_sys::ScrollLogicalPosition::Start } else { web_sys::ScrollLogicalPosition::Nearest };
                     let opts = web_sys::ScrollIntoViewOptions::new();
                     opts.set_behavior(if reduced_motion() { web_sys::ScrollBehavior::Auto } else { web_sys::ScrollBehavior::Smooth });
@@ -724,9 +791,6 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
             {node.anchor.clone().map(|a| view! { <span class="anc">{a}</span> })}
             {rule.map(|r| view! { <span class="rule">{r}</span> })}
             {node.no_rule.unwrap_or(false).then(|| view! { <span class="badge">"без правила"</span> })}
-            {move || {
-                (leaf && is_open.get()).then(|| image.clone().map(|i| view! { <span class="img">{i}</span> }))
-            }}
             {weak.map(|w| {
                 move || {
                     let n = w.get();
@@ -742,7 +806,36 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
     let kids = move || {
         is_open.get().then(|| if leaf { terms_view(ctx, node) } else { kids_view(ctx, node, &code) })
     };
-    view! { <div class="row">{card}{kids}</div> }.into_any()
+    // в «Вспомнить» образ прячется за кнопкой «Подсказка»: он называет термины.
+    // Режим читается через свой Memo узла — так эффект не переживает удалённую карту при смене режима.
+    let hint = RwSignal::new(false);
+    let hide = Memo::new(move |_| ctx.mode.get() == Mode::Recall && !hint.get());
+    let mnemo = move || {
+        let img = image.clone()?;
+        if !is_open.get() {
+            return None;
+        }
+        if hide.get() {
+            return Some(
+                view! {
+                    <button class="hint-btn" on:click=move |_| hint.set(true)>
+                        {icon(I_BULB)} "Подсказка"
+                    </button>
+                }
+                .into_any(),
+            );
+        }
+        Some(
+            view! {
+                <div class="mnemo">
+                    <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
+                    <p class="mn-img">{img}</p>
+                </div>
+            }
+            .into_any(),
+        )
+    };
+    view! { <div class="row"><div class="ncol">{card}{mnemo}</div>{kids}</div> }.into_any()
 }
 
 fn kids_view(ctx: Ctx, node: &'static Node, code: &str) -> AnyView {
@@ -756,9 +849,12 @@ fn kids_view(ctx: Ctx, node: &'static Node, code: &str) -> AnyView {
 
 fn terms_view(ctx: Ctx, node: &'static Node) -> AnyView {
     let topic = ctx.topic;
+    // термины идут в порядке мнемоники (Ч-С-Т-Б), остальные — следом
+    let mut ids: Vec<String> = node.key.keys().filter(|k| node.items.iter().any(|v| sval(v) == **k)).cloned().collect();
+    ids.extend(node.items.iter().map(sval).filter(|i| !node.key.contains_key(i)));
     view! {
         <div class="kids terms">
-            {node.items.iter().filter_map(|v| topic.idx.get(&sval(v)).map(|&i| term_view(ctx, i))).collect_view()}
+            {ids.iter().filter_map(|id| topic.idx.get(id).map(|&i| term_view(ctx, i))).collect_view()}
         </div>
     }
     .into_any()
@@ -771,6 +867,7 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
     let main = el.term(&form).to_string();
     let other = el.other(&form).to_string();
     let id = el.id.clone();
+    let cue = topic.trees[ctx.form.get_untracked()].paths.get(&id).map(|p| p.cue.clone()).unwrap_or_default();
     let hidden = {
         let id = id.clone();
         Memo::new(move |_| ctx.mode.get() == Mode::Recall && !ctx.revealed.with(|s| s.contains(&id)))
@@ -802,14 +899,20 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
     };
     let face = move || {
         if hidden.get() {
+            let c = cue.clone();
             view! {
-                <span class="q">"?"</span>
+                <span class="qrow">
+                    <span class="q">"?"</span>
+                    {(!c.is_empty()).then(|| view! { <span class="cue" title="часть мнемоники">{c.clone()}</span> })}
+                </span>
                 <span class="qhint">"вспомните и нажмите"</span>
             }
             .into_any()
         } else {
             let o = other.clone();
+            let c = cue.clone();
             view! {
+                {(!c.is_empty()).then(|| view! { <span class="cue" title="часть мнемоники">{c.clone()}</span> })}
                 <span class="tmain">
                     {move || judged.get().map(|k| view! { <span class=if k { "st got" } else { "st missed" }>{icon(if k { I_CHECK } else { I_X })}</span> })}
                     {main.clone()}
@@ -936,7 +1039,8 @@ fn Cards(ctx: Ctx) -> impl IntoView {
             let form = tv.form.clone();
             let rev = reverse.get_untracked() && !el.def.is_empty();
             let other = el.other(&form).to_string();
-            let path = tv.paths.get(&el.id).map(|p| (format!("{}{}", prefix(&form), p.code), p.labels.join(" → "), p.anchor.clone()));
+            let path = tv.paths.get(&el.id).map(|p| (format!("{}{}", prefix(&form), p.code), p.labels.join(" → ")));
+            let mn = tv.paths.get(&el.id).map(|p| (p.cue.clone(), p.anchor.clone(), p.image.clone()));
             view! {
                 <div class="flash-a">
                     {if rev {
@@ -952,14 +1056,29 @@ fn Cards(ctx: Ctx) -> impl IntoView {
                         }
                         .into_any()
                     }}
-                    {path.map(|(code, labels, anchor)| {
+                    {path.map(|(code, labels)| {
                         view! {
                             <p class="flash-path">
                                 <span class="tag">{code}</span>
                                 " "
                                 {labels}
-                                {(!anchor.is_empty()).then(|| view! { <span class="anc">{format!(" · {anchor}")}</span> })}
                             </p>
+                        }
+                    })}
+                    {mn.map(|(cue, anchor, image)| {
+                        view! {
+                            <div class="mnemo flash-mn">
+                                <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
+                                {(!anchor.is_empty()).then(|| {
+                                    view! {
+                                        <p class="mn-key">
+                                            {(!cue.is_empty()).then(|| view! { <span class="cue">{cue.clone()}</span> " — из " })}
+                                            <b>{format!("«{anchor}»")}</b>
+                                        </p>
+                                    }
+                                })}
+                                {(!image.is_empty()).then(|| view! { <p class="mn-img">{image.clone()}</p> })}
+                            </div>
                         }
                     })}
                 </div>
