@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def clue_features(el, form):
-    s = el[form]
+    s = (el.get("short") or el[form]) if form == "rus" else el[form]
     w = len(M.words(s))
     return [
         ("first", f"первая буква «{M.first_letter(s)}»"),
@@ -104,7 +104,10 @@ def render_page(path, standalone=False, nav_html=""):
     data = load_checked(path)
     page = {
         "title": data.get("title", "Тема"), "slug": slug_of(data, path), "source": data.get("source", ""),
-        "elements": {e["id"]: {k: e.get(k, "") for k in ("lat", "rus", "def")} for e in data["elements"]},
+        "elements": {
+            e["id"]: {"lat": e.get("lat", ""), "rus": e.get("short") or e.get("rus", ""), "def": e.get("def", "")}
+            for e in data["elements"]
+        },
         "forms": {f: flatten(data, f) for f in ("lat", "rus") if f in data.get("trees", {})},
     }
     blob = json.dumps(page, ensure_ascii=False).replace("<", "\\u003c")

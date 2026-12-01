@@ -39,6 +39,54 @@ struct RawData {
     trees: BTreeMap<String, Tree>,
     /// "site": false — тема не показывается на сайте (например, контрольный пример)
     site: Option<bool>,
+    /// типы препаратов для «Алгоритма характеристики»: общее для всей группы
+    #[serde(default)]
+    classes: BTreeMap<String, Class>,
+}
+
+/// Карточка типа (класса): то, что учится один раз на всю группу —
+/// назначение, состав, принцип получения, шаблон иммунитета, общее применение.
+#[derive(Deserialize, Default)]
+struct Class {
+    title: String,
+    #[serde(default)]
+    def: String,
+    #[serde(default)]
+    purpose: String,
+    /// коротко: активное начало (для тестов)
+    #[serde(default)]
+    active: String,
+    #[serde(default)]
+    composition: String,
+    #[serde(default)]
+    production: Vec<String>,
+    /// шаблон: «приобретённого, искусственного, …, {x}, активного»; {x} — слово препарата
+    #[serde(default)]
+    immunity: String,
+    #[serde(default)]
+    application: String,
+    #[serde(default)]
+    numbers: Vec<String>,
+    #[serde(default)]
+    src: String,
+}
+
+/// Особенности препарата по алгоритму (общее — в Class).
+#[derive(Deserialize, Default)]
+struct Ch {
+    #[serde(default)]
+    purpose: String,
+    #[serde(default)]
+    composition: String,
+    #[serde(default)]
+    production: String,
+    #[serde(default)]
+    application: String,
+    /// слово для шаблона иммунитета: «противостафилококкового»
+    #[serde(default)]
+    x: String,
+    #[serde(default)]
+    src: String,
 }
 
 #[derive(Deserialize)]
@@ -46,7 +94,10 @@ struct RawElement {
     id: Value,
     lat: Option<String>,
     rus: Option<String>,
+    short: Option<String>,
     def: Option<String>,
+    cls: Option<String>,
+    ch: Option<Ch>,
 }
 
 #[derive(Deserialize)]
@@ -77,6 +128,8 @@ struct Node {
     #[serde(default)]
     children: Vec<Node>,
     no_rule: Option<bool>,
+    /// узел целиком одного типа: на карте показывается «Характеристика группы»
+    cls: Option<String>,
     /// расшифровка мнемоники листа: id элемента → его часть мнемоники («Ти», «Б — козы»),
     /// в порядке самой мнемоники (serde_json с preserve_order сохраняет порядок)
     #[serde(default)]
@@ -89,7 +142,10 @@ struct El {
     id: String,
     lat: String,
     rus: String,
+    short: String,
     def: String,
+    cls: String,
+    ch: Ch,
 }
 
 impl El {
@@ -97,6 +153,17 @@ impl El {
     fn term(&self, form: &str) -> &str {
         let (a, b) = if form == "lat" { (&self.lat, &self.rus) } else { (&self.rus, &self.lat) };
         if a.is_empty() { b } else { a }
+    }
+    fn display_name(&self, form: &str) -> &str {
+        if self.short.is_empty() || (form == "lat" && !self.lat.is_empty()) {
+            self.term(form)
+        } else {
+            &self.short
+        }
+    }
+    fn full_name(&self, form: &str) -> Option<&str> {
+        let name = self.term(form);
+        (!name.is_empty() && name != self.display_name(form)).then_some(name)
     }
     /// Перевод на другой язык (пусто, если перевода нет).
     fn other(&self, form: &str) -> &str {
@@ -131,9 +198,19 @@ struct Topic {
     idx: HashMap<String, usize>,
     trees: Vec<TreeView>,
     pics: HashMap<String, Pic>,
+    classes: BTreeMap<String, Class>,
+    /// препараты, у которых есть тип, — для «Характеристики» и «Теста»
+    with_cls: Vec<usize>,
 }
 
 impl Topic {
+    fn class_of(&self, el: &El) -> Option<&Class> {
+        self.classes.get(&el.cls)
+    }
+    /// тема разбирается по алгоритму из 5 пунктов
+    fn has_char(&self) -> bool {
+        !self.with_cls.is_empty()
+    }
     /// картинка группы: (адрес, подпись); файлы лежат на сайте в <slug>/pics/
     fn pic(&self, code: &str) -> Option<(String, String)> {
         self.pics.get(code).map(|p| (format!("{}/pics/{}.svg", self.slug, p.file), p.alt.clone()))
@@ -233,14 +310,18 @@ fn build(raw: RawTopic) -> Topic {
     let d = raw.data;
     let els: Vec<El> = d
         .elements
-        .iter()
+        .into_iter()
         .map(|e| El {
             id: sval(&e.id),
-            lat: e.lat.clone().unwrap_or_default(),
-            rus: e.rus.clone().unwrap_or_default(),
-            def: e.def.clone().unwrap_or_default(),
+            lat: e.lat.unwrap_or_default(),
+            rus: e.rus.unwrap_or_default(),
+            short: e.short.unwrap_or_default().trim().to_string(),
+            def: e.def.unwrap_or_default(),
+            cls: e.cls.unwrap_or_default(),
+            ch: e.ch.unwrap_or_default(),
         })
         .collect();
+    let with_cls = els.iter().enumerate().filter(|(_, e)| d.classes.contains_key(&e.cls)).map(|(i, _)| i).collect();
     let idx = els.iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
     let trees = d
         .trees
@@ -259,6 +340,8 @@ fn build(raw: RawTopic) -> Topic {
         idx,
         trees,
         pics: raw.pics,
+        classes: d.classes,
+        with_cls,
     }
 }
 
@@ -345,26 +428,28 @@ fn pick(topic: &Topic, e: &HashMap<String, u32>, prev: Option<usize>) -> usize {
     if prev == Some(0) { 1 } else { 0 }
 }
 
-// ---------- маршруты: #/ , #/<тема>, #/<тема>/vspomnit, #/<тема>/kartochki ----------
+// ---------- маршруты: #/ , #/<тема>, #/<тема>/vspomnit, /kartochki, /razbor, /test ----------
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     Map,
     Recall,
     Cards,
+    /// «Характеристика»: препарат разбирается по алгоритму из 5 пунктов
+    Char,
+    /// «Тест»: выбор из вариантов
+    Quiz,
 }
 
-impl Mode {
-    fn index(self) -> usize {
-        match self {
-            Mode::Map => 0,
-            Mode::Recall => 1,
-            Mode::Cards => 2,
-        }
+/// Режимы темы: «Характеристика» и «Тест» — только у тем с типами препаратов.
+fn topic_modes(t: &Topic) -> Vec<(Mode, &'static str, &'static [&'static str])> {
+    let mut m = vec![(Mode::Map, "Карта", I_MAP), (Mode::Recall, "Вспомнить", I_EYE_OFF), (Mode::Cards, "Карточки", I_LAYERS)];
+    if t.has_char() {
+        m.push((Mode::Char, "Разбор", I_CLIPBOARD));
+        m.push((Mode::Quiz, "Тест", I_LIST_CHECKS));
     }
+    m
 }
-
-const MODES: [(Mode, &str); 3] = [(Mode::Map, "Карта"), (Mode::Recall, "Вспомнить"), (Mode::Cards, "Карточки")];
 
 fn hash_now() -> String {
     web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default()
@@ -377,6 +462,8 @@ fn parse_route(h: &str) -> (String, Mode) {
     let mode = match it.next() {
         Some("vspomnit") => Mode::Recall,
         Some("kartochki") => Mode::Cards,
+        Some("razbor") => Mode::Char,
+        Some("test") => Mode::Quiz,
         _ => Mode::Map,
     };
     (slug, mode)
@@ -387,6 +474,8 @@ fn mode_href(slug: &str, m: Mode) -> String {
         Mode::Map => format!("#/{slug}"),
         Mode::Recall => format!("#/{slug}/vspomnit"),
         Mode::Cards => format!("#/{slug}/kartochki"),
+        Mode::Char => format!("#/{slug}/razbor"),
+        Mode::Quiz => format!("#/{slug}/test"),
     }
 }
 
@@ -420,6 +509,37 @@ fn focus_heading() {
 const I_CHEVRON: &[&str] = &["m9 18 6-6-6-6"];
 const I_LEFT: &[&str] = &["m15 18-6-6 6-6"];
 const I_DOWN: &[&str] = &["m6 9 6 6 6-6"];
+const I_MAP: &[&str] = &[
+    "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z",
+    "M15 5.764v15",
+    "M9 3.236v15",
+];
+const I_EYE_OFF: &[&str] = &[
+    "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+    "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+    "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+    "m2 2 20 20",
+];
+const I_LAYERS: &[&str] = &[
+    "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+    "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+    "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+];
+const I_CLIPBOARD: &[&str] = &[
+    "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
+    "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
+    "M12 11h4",
+    "M12 16h4",
+    "M8 11h.01",
+    "M8 16h.01",
+];
+const I_LIST_CHECKS: &[&str] = &["m3 17 2 2 4-4", "m3 7 2 2 4-4", "M13 6h8", "M13 12h8", "M13 18h8"];
+const I_FLASK: &[&str] = &[
+    "M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2",
+    "M6.453 15h11.094",
+    "M8.5 2h7",
+];
+const I_NEXT: &[&str] = &["M5 12h14", "m12 5 7 7-7 7"];
 const I_CHECK: &[&str] = &["M20 6 9 17l-5-5"];
 const I_X: &[&str] = &["M18 6 6 18", "m6 6 12 12"];
 const I_FILE: &[&str] = &["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4"];
@@ -559,18 +679,26 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
     });
 
     // режимы — сегментированный переключатель: бегунок сдвигается transform-ом под выбранный пункт
+    // на телефоне значки расположены над подписями
     let slug = topic.slug.clone();
-    let links = MODES
-        .iter()
-        .map(|&(m, text)| {
+    let modes = topic_modes(topic);
+    let n_modes = modes.len();
+    let order: Vec<Mode> = modes.iter().map(|m| m.0).collect();
+    let links = modes
+        .into_iter()
+        .map(|(m, text, ic)| {
             view! {
                 <a class="seg-item" href=mode_href(&slug, m) aria-current=move || (mode.get() == m).then_some("page")>
-                    {text}
+                    {icon(ic)}
+                    <span class="seg-l">{text}</span>
                 </a>
             }
         })
         .collect_view();
-    let thumb = move || format!("transform: translateX({}%)", mode.get().index() * 100);
+    let thumb = move || {
+        let m = mode.get();
+        format!("transform: translateX({}%)", order.iter().position(|x| *x == m).unwrap_or(0) * 100)
+    };
 
     let langs = (topic.trees.len() > 1).then(|| {
         view! {
@@ -638,13 +766,18 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
             </details>
         }
     };
-    let is_cards = Memo::new(move |_| mode.get() == Mode::Cards);
-    let body = move || {
-        if is_cards.get() {
-            view! { <div class="swap"><Cards ctx=ctx /></div> }.into_any()
-        } else {
-            view! { <div class="swap">{map_view(ctx)}</div> }.into_any()
-        }
+    // карта и «Вспомнить» — одна карта; остальные режимы — свои экраны
+    let screen = Memo::new(move |_| match mode.get() {
+        Mode::Cards => 1,
+        Mode::Char if topic.has_char() => 2,
+        Mode::Quiz if topic.has_char() => 3,
+        _ => 0,
+    });
+    let body = move || match screen.get() {
+        1 => view! { <div class="swap"><Cards ctx=ctx /></div> }.into_any(),
+        2 => view! { <div class="swap"><Analyze ctx=ctx /></div> }.into_any(),
+        3 => view! { <div class="swap"><Quiz ctx=ctx /></div> }.into_any(),
+        _ => view! { <div class="swap">{map_view(ctx)}</div> }.into_any(),
     };
     let sub = format!(
         "{}{}",
@@ -655,7 +788,7 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         <div class="page">
             <header class="nav">
                 <a class="back" href="#/" aria-label="Все темы">{icon(I_LEFT)}<span class="back-t">"Темы"</span></a>
-                <nav class="seg tabs" aria-label="Режим" style="--n:3">
+                <nav class="seg tabs" aria-label="Режим" style=format!("--n:{n_modes}")>
                     <span class="thumb" aria-hidden="true" style=thumb></span>
                     {links}
                 </nav>
@@ -791,6 +924,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
     let rule = if leaf { None } else { rule_text(node) };
     let image = node.image.clone();
     let pic = topic.pic(&code);
+    let cls = node.cls.as_ref().and_then(|k| topic.classes.get(k));
     let weak = leaf.then(|| {
         let ids: Vec<String> = node.items.iter().map(sval).collect();
         Memo::new(move |_| ctx.errors.with(|e| ids.iter().filter(|i| e.contains_key(*i)).count()))
@@ -858,7 +992,8 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
             .into_any(),
         )
     };
-    view! { <div class="row"><div class=ncol>{card}{mnemo}</div>{kids}</div> }.into_any()
+    let cls_view = move || is_open.get().then(|| cls.map(class_card)).flatten();
+    view! { <div class="row"><div class=ncol>{card}{mnemo}{cls_view}</div>{kids}</div> }.into_any()
 }
 
 /// поясняющая картинка; место под неё занято заранее (aspect-ratio), поэтому раскрытие не прыгает
@@ -896,7 +1031,8 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
     let topic = ctx.topic;
     let el: &'static El = &topic.els[i];
     let form = topic.trees[ctx.form.get_untracked()].form.clone();
-    let main = el.term(&form).to_string();
+    let main = el.display_name(&form).to_string();
+    let full_name = el.full_name(&form).map(str::to_string);
     let other = el.other(&form).to_string();
     let id = el.id.clone();
     let cue = topic.trees[ctx.form.get_untracked()].paths.get(&id).map(|p| p.cue.clone()).unwrap_or_default();
@@ -992,12 +1128,755 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
                 <button class="term-btn" on:click=click aria-expanded=move || (active.get() && !hidden.get()).to_string()>
                     {face}
                 </button>
-                {move || (active.get() && !hidden.get() && !el.def.is_empty()).then(|| view! { <div class="def">{el.def.clone()}</div> })}
+                {move || {
+                    (active.get() && !hidden.get()).then(|| {
+                        view! {
+                            {full_name.clone().map(|name| view! { <p class="full-name term-full-name">{name}</p> })}
+                            {if topic.class_of(el).is_some() {
+                                Some(view! { <div class="def char-def">{char_view(topic, el, 1)}</div> }.into_any())
+                            } else {
+                                (!el.def.is_empty()).then(|| view! { <div class="def">{el.def.clone()}</div> }.into_any())
+                            }}
+                        }
+                    })
+                }}
                 {judge}
             </div>
         </div>
     }
     .into_any()
+}
+
+// ---------- алгоритм характеристики: 1 название, 2 назначение, 3 состав, 4 получение, 5 применение ----------
+
+const POINTS: [&str; 5] = [
+    "Название",
+    "Назначение",
+    "Состав",
+    "Способ получения",
+    "Практическое применение",
+];
+
+/// Шаблон иммунитета группы с подставленным словом препарата.
+fn fill_immunity(tpl: &str, x: &str) -> String {
+    let x = x.trim();
+    if !tpl.contains("{x}") {
+        return tpl.to_string();
+    }
+    if x.is_empty() || x.starts_with("не ") {
+        tpl.replace(", {x}", "").replace("{x}, ", "").replace("{x}", "")
+    } else {
+        tpl.replace("{x}", x)
+    }
+}
+
+/// Индивидуальная формулировка, если она заполнена.
+fn own(s: &str) -> Option<&str> {
+    let text = s.trim();
+    let lower = text.to_lowercase();
+    (!text.is_empty()
+        && !lower.starts_with("как у класса")
+        && !lower.starts_with("как у группы")
+        && !lower.starts_with("как в группе")).then_some(text)
+}
+
+fn immunity_of(c: &Class, el: &El) -> Option<String> {
+    (!c.immunity.is_empty()).then(|| fill_immunity(&c.immunity, &el.ch.x))
+}
+
+fn point_text(text: &str) -> impl IntoView {
+    let text = if text.trim().is_empty() { "В учебных данных не указано." } else { text };
+    view! { <p class="pt-text">{text.to_string()}</p> }
+}
+
+fn production_points(points: &'static [String]) -> AnyView {
+    match points {
+        [] => point_text("").into_any(),
+        [point] => point_text(point).into_any(),
+        _ => view! {
+            <ul class="production-points">
+                {points.iter().map(|point| view! { <li>{point.as_str()}</li> }).collect_view()}
+            </ul>
+        }.into_any(),
+    }
+}
+
+fn name_detail(el: &'static El, form: &str) -> impl IntoView {
+    el.full_name(form).map(|name| view! { <p class="full-name">{name}</p> })
+}
+
+fn source_view(source: &'static str) -> Option<AnyView> {
+    let mut remaining = source.trim();
+    if remaining.is_empty() {
+        return None;
+    }
+
+    let mut parts = Vec::new();
+    while let Some(start) = remaining.find("https://") {
+        let label = remaining[..start].trim_end().trim_end_matches(':').trim();
+        let url_and_rest = &remaining[start..];
+        let end = url_and_rest.find(char::is_whitespace).unwrap_or(url_and_rest.len());
+        let url = &url_and_rest[..end];
+        remaining = url_and_rest[end..].trim();
+
+        let label = if let Some((prefix, citation)) = label.split_once("табл. ") {
+            if let Some((table, name)) = citation.split_once(". ") {
+                parts.push(view! { <span>{format!("{prefix}табл. {table}")}</span> }.into_any());
+                name
+            } else {
+                label
+            }
+        } else {
+            label
+        };
+        let name = if label.is_empty() { "Документ" } else { label };
+        parts.push(view! { <a href=url target="_blank" rel="noopener noreferrer">{name}</a> }.into_any());
+    }
+    if !remaining.is_empty() {
+        parts.push(view! { <span>{remaining}</span> }.into_any());
+    }
+    Some(view! { <p class="src"><span>"Источник"</span>{parts}</p> }.into_any())
+}
+
+fn point_body(topic: &'static Topic, el: &'static El, n: usize) -> Option<AnyView> {
+    let c = topic.class_of(el)?;
+    Some(match n {
+        0 => view! { {point_text(el.display_name("rus"))} {name_detail(el, "rus")} }.into_any(),
+        1 => point_text(own(&el.ch.purpose).unwrap_or(&c.purpose)).into_any(),
+        2 => point_text(own(&el.ch.composition).unwrap_or(&c.composition)).into_any(),
+        3 => own(&el.ch.production)
+            .map(|principle| point_text(principle).into_any())
+            .unwrap_or_else(|| production_points(&c.production)),
+        _ => view! {
+            {point_text(own(&el.ch.application).unwrap_or(&c.application))}
+            {immunity_of(c, el).map(|i| view! { <p class="pt-imm"><span class="pt-own-h">"Иммунитет"</span>{i}</p> })}
+        }.into_any(),
+    })
+}
+
+fn char_view(topic: &'static Topic, el: &'static El, start: usize) -> AnyView {
+    view! {
+        <ol class="char" start={start + 1}>
+            {(start..POINTS.len())
+                .filter_map(|n| {
+                    point_body(topic, el, n).map(|b| {
+                        view! {
+                            <li>
+                                <span class="pt-n" aria-hidden="true">{n + 1}</span>
+                                <div class="pt-c"><p class="pt-h">{POINTS[n]}</p>{b}</div>
+                            </li>
+                        }
+                    })
+                })
+                .collect_view()}
+        </ol>
+        {source_view(&el.ch.src)}
+    }
+    .into_any()
+}
+
+/// «Характеристика группы» под карточкой узла на карте.
+fn class_card(c: &'static Class) -> AnyView {
+    let imm = fill_immunity(&c.immunity, "противо…");
+    view! {
+        <details class="cls">
+            <summary>
+                <span class="cls-ic">{icon(I_FLASK)}</span>
+                <span class="cls-t"><b>"Характеристика группы"</b><span>{c.title.clone()}</span></span>
+                <span class="f-chev">{icon(I_DOWN)}</span>
+            </summary>
+            <div class="cls-body">
+                {(!c.def.is_empty()).then(|| view! { <p class="cls-def">{c.def.clone()}</p> })}
+                {(!c.purpose.is_empty()).then(|| view! {
+                    <div class="cls-sec"><p class="pt-h">"2 · Назначение"</p>{point_text(&c.purpose)}</div>
+                })}
+                {(!c.composition.is_empty()).then(|| view! {
+                    <div class="cls-sec"><p class="pt-h">"3 · Состав"</p>{point_text(&c.composition)}</div>
+                })}
+                {(!c.production.is_empty()).then(|| view! {
+                    <div class="cls-sec">
+                        <p class="pt-h">"4 · Способ получения"</p>
+                        {production_points(&c.production)}
+                    </div>
+                })}
+                {(!c.application.is_empty() || !c.immunity.is_empty()).then(|| view! {
+                    <div class="cls-sec">
+                        <p class="pt-h">"5 · Практическое применение"</p>
+                        {(!c.application.is_empty()).then(|| point_text(&c.application))}
+                        {(!c.immunity.is_empty()).then(|| view! { <p class="pt-imm"><span class="pt-own-h">"Иммунитет"</span>{imm.clone()}</p> })}
+                    </div>
+                })}
+                {(!c.numbers.is_empty()).then(|| {
+                    view! {
+                        <div class="cls-sec">
+                            <p class="pt-h">"Числа"</p>
+                            <ul class="nums">{c.numbers.iter().map(|x| view! { <li>{x.clone()}</li> }).collect_view()}</ul>
+                        </div>
+                    }
+                })}
+                {source_view(&c.src)}
+            </div>
+        </details>
+    }
+    .into_any()
+}
+
+fn rnd(n: usize) -> usize {
+    ((js_sys::Math::random() * n as f64) as usize).min(n.saturating_sub(1))
+}
+
+fn shuffle<T>(v: &mut [T]) {
+    for i in (1..v.len()).rev() {
+        v.swap(i, rnd(i + 1));
+    }
+}
+
+/// Выбор препарата среди разбираемых: слабые выпадают чаще.
+fn pick_char(topic: &Topic, e: &HashMap<String, u32>, prev: Option<usize>) -> usize {
+    let pool = &topic.with_cls;
+    let w: Vec<f64> = pool
+        .iter()
+        .map(|&i| if Some(i) == prev && pool.len() > 1 { 0.0 } else { 1.0 + 3.0 * f64::from(*e.get(&topic.els[i].id).unwrap_or(&0)) })
+        .collect();
+    let mut r = js_sys::Math::random() * w.iter().sum::<f64>();
+    for (k, x) in w.iter().enumerate() {
+        if r < *x {
+            return pool[k];
+        }
+        r -= x;
+    }
+    pool[0]
+}
+
+fn score_view(right: RwSignal<u32>, wrong: RwSignal<u32>, weak: Memo<usize>) -> impl IntoView {
+    view! {
+        <p class="score" aria-live="polite">
+            <span class="s-ok">{icon(I_CHECK)} {move || right.get()}</span>
+            <span class="s-no">{icon(I_X)} {move || wrong.get()}</span>
+            <span>{move || format!("слабых: {}", weak.get())}</span>
+        </p>
+    }
+}
+
+/// «Разбор»: вспоминаете пункты алгоритма по одному и отмечаете, знали ли каждый.
+#[component]
+fn Analyze(ctx: Ctx) -> impl IntoView {
+    let topic = ctx.topic;
+    let cur = RwSignal::new(pick_char(topic, &ctx.errors.get_untracked(), None));
+    // сколько пунктов (из 4: назначение…применение) открыто и какие отметки стоят
+    let opened = RwSignal::new(0usize);
+    let marks = RwSignal::new(Vec::<bool>::new());
+    let full = RwSignal::new(false);
+    let right = RwSignal::new(0u32);
+    let wrong = RwSignal::new(0u32);
+    let weak = Memo::new(move |_| ctx.errors.with(|e| e.len()));
+    let reveal = move || opened.update(|n| *n = (*n + 1).min(4));
+    let judge = move |k: bool| {
+        if marks.with_untracked(|m| m.len()) < opened.get_untracked() {
+            marks.update(|m| m.push(k));
+        }
+    };
+    let next = move || {
+        let i = cur.get_untracked();
+        let all = marks.with_untracked(|m| m.iter().all(|k| *k));
+        mark(ctx.errors, &topic.els[i].id, all);
+        if all { right.update(|n| *n += 1) } else { wrong.update(|n| *n += 1) }
+        opened.set(0);
+        marks.set(Vec::new());
+        full.set(false);
+        cur.set(pick_char(topic, &ctx.errors.get_untracked(), Some(i)));
+    };
+    // клавиши: пробел — открыть пункт / дальше, ← не знал, → знал
+    let keys = window_event_listener(leptos::ev::keydown, move |ev| {
+        if full.get_untracked() || ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+            return;
+        }
+        let on_control = ev
+            .target()
+            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+            .is_some_and(|e| matches!(e.tag_name().as_str(), "BUTTON" | "A" | "INPUT" | "SUMMARY"));
+        let (o, m) = (opened.get_untracked(), marks.with_untracked(|m| m.len()));
+        let k = ev.key();
+        if k == " " && !on_control {
+            ev.prevent_default();
+            if m == 4 { next() } else if o == m { reveal() }
+        } else if o > m && (k == "ArrowLeft" || k == "1") {
+            ev.prevent_default();
+            judge(false);
+        } else if o > m && (k == "ArrowRight" || k == "2") {
+            ev.prevent_default();
+            judge(true);
+        }
+    });
+    on_cleanup(move || keys.remove());
+
+    let list = move || {
+        let el: &'static El = &topic.els[cur.get()];
+        let o = opened.get();
+        let ms = marks.get();
+        let show_full = full.get();
+        view! {
+            <div class="flash-face">
+                <p class="flash-kind">"1 · Название"</p>
+                <h2 class="flash-q">{el.display_name("rus")}</h2>
+                {name_detail(el, "rus")}
+            </div>
+            {if show_full {
+                char_view(topic, el, 1)
+            } else {
+                view! { <ol class="pts" start="2">
+                {(1..5)
+                    .map(|n| {
+                        let shown = n <= o;
+                        let st = ms.get(n - 1).copied();
+                        view! {
+                            <li class="pt" class:shown=shown class:ok=st == Some(true) class:no=st == Some(false) class:next=n == o + 1 && ms.len() == o>
+                                <p class="pt-head">
+                                    <span class="pt-n" aria-hidden="true">{n + 1}</span>
+                                    <span class="pt-h">{POINTS[n]}</span>
+                                    {st.map(|k| view! { <span class=if k { "st got" } else { "st missed" }>{icon(if k { I_CHECK } else { I_X })}</span> })}
+                                </p>
+                                {shown.then(|| view! { <div class="pt-body">{point_body(topic, el, n)}</div> })}
+                            </li>
+                        }
+                    })
+                    .collect_view()}
+                </ol>
+                {(o == 4).then(|| source_view(&el.ch.src)).flatten()}
+                }.into_any()
+            }}
+        }
+    };
+    let actions = move || {
+        let (o, m) = (opened.get(), marks.with(|m| m.len()));
+        if m == 4 {
+            let ok = marks.with(|m| m.iter().filter(|k| **k).count());
+            view! {
+                <p class="result" aria-live="polite">{format!("Вспомнили {ok} из 4")}</p>
+                <button class="btn primary" on:click=move |_| next()>"Следующий препарат" {icon(I_NEXT)}</button>
+            }
+            .into_any()
+        } else if o > m {
+            view! {
+                <button class="btn no" on:click=move |_| judge(false)>{icon(I_X)} "Не знал"</button>
+                <button class="btn ok" on:click=move |_| judge(true)>{icon(I_CHECK)} "Знал"</button>
+            }
+            .into_any()
+        } else {
+            view! { <button class="btn primary" on:click=move |_| reveal()>{icon(I_EYE)} {format!("Показать: {}", POINTS[o + 1])}</button> }.into_any()
+        }
+    };
+    view! {
+        <div class="cards analyze study">
+            <div class="cards-top">
+                <p class="cards-lead">"Вспомните пункт, откройте его и отметьте, знали ли."</p>
+                {score_view(right, wrong, weak)}
+            </div>
+            <div class="flash">{list}</div>
+            {move || (!full.get()).then(|| view! { <div class="flash-actions study-actions">{actions}</div> })}
+            <button class="link analyze-toggle" aria-expanded=move || full.get().to_string() on:click=move |_| full.update(|b| *b = !*b)>
+                {move || if full.get() { "Вернуться к поэтапному разбору" } else { "Показать весь разбор" }}
+            </button>
+            {move || (!full.get()).then(|| view! { <p class="keys">"Пробел — показать пункт · ← не знал · → знал"</p> })}
+        </div>
+    }
+}
+
+const QUIZ_LENGTH: usize = 10;
+const PURPOSES: [&str; 4] = [
+    "Профилактическое",
+    "Лечебное",
+    "Диагностическое",
+    "Лечебно-профилактическое",
+];
+
+#[derive(Clone, Copy, PartialEq)]
+enum QuestionKind {
+    Name,
+    Purpose,
+    Composition,
+    Application,
+}
+
+impl QuestionKind {
+    fn title(self) -> &'static str {
+        match self {
+            Self::Name => POINTS[0],
+            Self::Purpose => POINTS[1],
+            Self::Composition => POINTS[2],
+            Self::Application => POINTS[4],
+        }
+    }
+
+    fn prompt(self) -> &'static str {
+        match self {
+            Self::Name => "Какой препарат соответствует описанию?",
+            Self::Purpose => "Какое назначение у препарата?",
+            Self::Composition => "Что составляет активное начало?",
+            Self::Application => "Какой вид искусственного иммунитета создаёт препарат?",
+        }
+    }
+}
+
+#[derive(Clone)]
+struct Question {
+    el: usize,
+    kind: QuestionKind,
+    context: String,
+    options: Vec<String>,
+    right: usize,
+}
+
+fn purpose_index(text: &str) -> Option<usize> {
+    let lower = text.to_lowercase();
+    let category = lower.trim_start().split(['.', ':', ';']).next().unwrap_or_default();
+    if category.starts_with("лечебно-проф") || category.starts_with("профилактическо-леч") {
+        return Some(3);
+    }
+    let diagnostic = category.starts_with("диагност") || category.starts_with("лабора");
+    let preventive = category.starts_with("проф") || category.starts_with("предупреж");
+    let therapeutic = category.starts_with("леч") || category.starts_with("терапевт");
+    let has_prevention = category.contains(" и профил") || category.contains(" и предупр");
+    let has_treatment = category.contains(" и леч") || category.contains(" и терап");
+    match (diagnostic, preventive, therapeutic) {
+        (true, false, false) => Some(2),
+        (false, true, false) if has_treatment => Some(3),
+        (false, false, true) if has_prevention => Some(3),
+        (false, true, false) => Some(0),
+        (false, false, true) => Some(1),
+        _ => None,
+    }
+}
+
+fn answer_options(
+    right: &str,
+    alternatives: impl Iterator<Item = String>,
+) -> Option<(Vec<String>, usize)> {
+    let mut options = Vec::new();
+    for option in alternatives {
+        if !option.trim().is_empty() && option != right && !options.contains(&option) {
+            options.push(option);
+        }
+    }
+    if options.is_empty() || right.trim().is_empty() {
+        return None;
+    }
+    shuffle(&mut options);
+    options.truncate(3);
+    options.push(right.to_string());
+    shuffle(&mut options);
+    let index = options.iter().position(|option| option == right)?;
+    Some((options, index))
+}
+
+// Не ставим рядом ответы, один из которых может быть частным случаем другого.
+fn component_family(class: &str) -> &str {
+    match class {
+        "live_bacterial" | "probiotic" => "live_bacteria",
+        "whole_bacterial" | "combined_vaccine" | "toxoid" => "whole_bacteria_or_toxoid",
+        "polysaccharide" | "conjugate" | "subunit" | "recombinant"
+        | "treatment_antigens" | "allergen" | "recombinant_allergen" | "skin_toxin"
+        | "antigen_reagent" | "erythro_antigen" | "lipid_reagent" => "antigens",
+        "serum" | "immunoglobulin" | "normal_ig" | "diagnostic_serum" | "diagnostic_ig"
+        | "erythro_antibody" | "plasma" | "complement" | "hemolytic_serum" => "serum_components",
+        "therapeutic_phage" | "diagnostic_phage" => "phages",
+        _ => class,
+    }
+}
+
+fn question_bank(topic: &Topic) -> Vec<Question> {
+    use QuestionKind::*;
+
+    let mut questions = Vec::new();
+    for &i in &topic.with_cls {
+        let el = &topic.els[i];
+        let Some(class) = topic.class_of(el) else {
+            continue;
+        };
+        let name = el.display_name("rus");
+        let purpose = own(&el.ch.purpose).unwrap_or(&class.purpose);
+        let family = component_family(&el.cls);
+        let mut add = |kind, context: &str, (options, right)| {
+            questions.push(Question {
+                el: i,
+                kind,
+                context: context.to_string(),
+                options,
+                right,
+            });
+        };
+
+        if let Some(right) = purpose_index(purpose) {
+            let context = format!("{} · {}", class.active, PURPOSES[right].to_lowercase());
+            let mut other_classes = HashSet::new();
+            let alternatives = topic.with_cls.iter().filter_map(|&candidate| {
+                let other = &topic.els[candidate];
+                let other_class = topic.class_of(other)?;
+                (!other_class.active.trim().is_empty()
+                    && component_family(&other.cls) != family
+                    && other.display_name("rus") != name
+                    && other_classes.insert(&other.cls)).then(|| other.display_name("rus").to_string())
+            });
+            if !class.active.trim().is_empty() {
+                if let Some(answers) = answer_options(name, alternatives) {
+                    add(Name, &context, answers);
+                }
+            }
+
+            let mut options: Vec<_> = PURPOSES.into_iter().map(str::to_string).collect();
+            shuffle(&mut options);
+            if let Some(correct) = options.iter().position(|option| option == PURPOSES[right]) {
+                add(Purpose, name, (options, correct));
+            }
+        }
+
+        let other_active = topic.classes.iter()
+            .filter(|(key, _)| component_family(key) != family)
+            .map(|(_, class)| class.active.clone());
+        if let Some(answers) = answer_options(&class.active, other_active) {
+            add(Composition, name, answers);
+        }
+
+        let immunity = class.immunity.to_lowercase();
+        let kind = match (immunity.contains("активн"), immunity.contains("пассивн")) {
+            (true, false) => Some(("Активный", "Пассивный")),
+            (false, true) => Some(("Пассивный", "Активный")),
+            _ => None,
+        };
+        if let Some((right, other)) = kind {
+            if let Some(answers) = answer_options(right, std::iter::once(other.to_string())) {
+                add(Application, name, answers);
+            }
+        }
+    }
+    questions
+}
+
+fn weighted_question(
+    indices: &[usize],
+    bank: &[Question],
+    topic: &Topic,
+    errors: &HashMap<String, u32>,
+) -> usize {
+    let weight = |i: usize| {
+        let id = &topic.els[bank[i].el].id;
+        1.0 + 3.0 * f64::from(*errors.get(id).unwrap_or(&0))
+    };
+    let mut position = js_sys::Math::random() * indices.iter().map(|&i| weight(i)).sum::<f64>();
+    for &i in indices {
+        position -= weight(i);
+        if position < 0.0 {
+            return i;
+        }
+    }
+    indices[0]
+}
+
+fn make_round(topic: &Topic, errors: &HashMap<String, u32>) -> Vec<Question> {
+    use QuestionKind::*;
+    let kinds = [Name, Purpose, Composition, Application];
+    let bank = question_bank(topic);
+    if bank.is_empty() {
+        return Vec::new();
+    }
+    let mut round = Vec::with_capacity(QUIZ_LENGTH);
+    let mut used_elements = HashSet::new();
+    let mut used_questions = HashSet::new();
+    for n in 0..QUIZ_LENGTH {
+        let kind = kinds[n % kinds.len()];
+        let groups = [
+            (true, true, true),
+            (false, true, true),
+            (true, false, true),
+            (false, false, true),
+            (false, false, false),
+        ];
+        for (same_kind, new_element, new_question) in groups {
+            let candidates: Vec<_> = bank
+                .iter()
+                .enumerate()
+                .filter(|(i, q)| {
+                    (!same_kind || q.kind == kind)
+                        && (!new_element || !used_elements.contains(&q.el))
+                        && (!new_question || !used_questions.contains(i))
+                })
+                .map(|(i, _)| i)
+                .collect();
+            if !candidates.is_empty() {
+                let i = weighted_question(&candidates, &bank, topic, errors);
+                let question = &bank[i];
+                used_elements.insert(question.el);
+                used_questions.insert(i);
+                round.push(question.clone());
+                break;
+            }
+        }
+    }
+    round
+}
+
+struct QuizRound {
+    questions: Vec<Question>,
+    index: usize,
+    selected: Option<usize>,
+    correct: usize,
+}
+
+impl QuizRound {
+    fn new(topic: &Topic, errors: &HashMap<String, u32>) -> Self {
+        Self {
+            questions: make_round(topic, errors),
+            index: 0,
+            selected: None,
+            correct: 0,
+        }
+    }
+}
+
+#[component]
+fn Quiz(ctx: Ctx) -> impl IntoView {
+    let topic = ctx.topic;
+    let round = RwSignal::new(QuizRound::new(topic, &ctx.errors.get_untracked()));
+    let choose = move |option: usize| {
+        let mut result = None;
+        round.update(|r| {
+            if let Some(question) = r.questions.get(r.index) {
+                if r.selected.is_none() && option < question.options.len() {
+                    let knew = option == question.right;
+                    r.selected = Some(option);
+                    r.correct += usize::from(knew);
+                    result = Some((question.el, knew));
+                }
+            }
+        });
+        if let Some((el, knew)) = result {
+            mark(ctx.errors, &topic.els[el].id, knew);
+        }
+    };
+    let next = move || {
+        round.update(|r| {
+            if r.selected.take().is_some() {
+                r.index += 1;
+            }
+        });
+    };
+    let retry = move || round.set(QuizRound::new(topic, &ctx.errors.get_untracked()));
+
+    let keys = window_event_listener(leptos::ev::keydown, move |ev| {
+        if ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+            return;
+        }
+        let status = round.with_untracked(|r| {
+            r.questions
+                .get(r.index)
+                .map(|q| (q.options.len(), r.selected.is_some()))
+        });
+        let Some((option_count, answered)) = status else {
+            return;
+        };
+        let key = ev.key();
+        if !answered {
+            let number = key.chars().next().and_then(|c| c.to_digit(10)).unwrap_or_default() as usize;
+            if key.len() == 1 && (1..=option_count).contains(&number) {
+                ev.prevent_default();
+                choose(number - 1);
+            }
+        } else if key == "Enter" || key == " " {
+            let on_control = ev
+                .target()
+                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                .is_some_and(|e| matches!(e.tag_name().as_str(), "BUTTON" | "A" | "INPUT" | "SUMMARY"));
+            if !on_control {
+                ev.prevent_default();
+                next();
+            }
+        }
+    });
+    on_cleanup(move || keys.remove());
+
+    let content = move || {
+        round.with(|r| {
+            if r.questions.is_empty() {
+                return view! {
+                    <div class="flash"><p class="pt-text">"Для теста пока нет вопросов."</p></div>
+                }.into_any();
+            }
+            let Some(question) = r.questions.get(r.index) else {
+                return view! {
+                    <div class="flash quiz-finish">
+                        <h2 class="flash-q" tabindex="-1" aria-live="polite">"Тест завершён"</h2>
+                        <p class="quiz-total">{format!("{} из {} верно", r.correct, QUIZ_LENGTH)}</p>
+                    </div>
+                    <div class="flash-actions study-actions">
+                        <button class="btn primary" on:click=move |_| retry()>{icon(I_RESET)} "Начать заново"</button>
+                    </div>
+                }.into_any();
+            };
+            let selected = r.selected;
+            let position = r.index + 1;
+            let completed = r.index + usize::from(selected.is_some());
+            let progress = format!("transform: scaleX({})", completed as f64 / QUIZ_LENGTH as f64);
+            let right = question.right;
+            let el = &topic.els[question.el];
+
+            view! {
+                <div class="quiz-progress">
+                    <p class="flash-kind" aria-live="polite">{format!("Вопрос {position} из {QUIZ_LENGTH}")}</p>
+                    <div class="quiz-track" role="progressbar" aria-label="Прогресс теста" aria-valuemin="0" aria-valuemax=QUIZ_LENGTH aria-valuenow=completed>
+                        <span style=progress></span>
+                    </div>
+                </div>
+                <div class="flash">
+                    <div class="flash-face">
+                        <p class="flash-kind">{question.kind.title()}</p>
+                        <p class="quiz-context">{question.context.clone()}</p>
+                        <h2 class="quiz-question">{question.kind.prompt()}</h2>
+                    </div>
+                    <div class="opts">
+                        {question.options.iter().cloned().enumerate().map(|(index, option)| {
+                            let correct = selected.is_some() && index == right;
+                            let incorrect = selected == Some(index) && index != right;
+                            view! {
+                                <button class="opt" class:right=correct class:wrong=incorrect disabled=selected.is_some() on:click=move |_| choose(index)>
+                                    <span class="opt-n" aria-hidden="true">{index + 1}</span>
+                                    <span>{option}</span>
+                                    {correct.then(|| icon(I_CHECK))}
+                                    {incorrect.then(|| icon(I_X))}
+                                </button>
+                            }
+                        }).collect_view()}
+                    </div>
+                    {selected.map(|index| {
+                        view! {
+                            <p class=if index == right { "result ok" } else { "result no" } aria-live="polite">
+                                {if index == right { "Верно" } else { "Неверно" }}
+                            </p>
+                        }
+                    })}
+                    {selected.map(|_| {
+                        view! {
+                            <details class="quiz-explain">
+                                <summary>"Разбор препарата" {icon(I_DOWN)}</summary>
+                                {char_view(topic, el, 0)}
+                            </details>
+                        }
+                    })}
+                </div>
+                {selected.map(|_| {
+                    view! {
+                        <div class="flash-actions study-actions">
+                            <button class="btn primary" on:click=move |_| next()>
+                                {if position == QUIZ_LENGTH { "Показать результат" } else { "Следующий вопрос" }}
+                                {icon(I_NEXT)}
+                            </button>
+                        </div>
+                    }
+                })}
+                <p class="keys">"1–4 — выбрать ответ · Enter — дальше"</p>
+            }.into_any()
+        })
+    };
+    view! { <div class="cards quiz study">{content}</div> }
 }
 
 // ---------- карточки: повторение по ошибкам ----------
@@ -1055,7 +1934,7 @@ fn Cards(ctx: Ctx) -> impl IntoView {
         let el: &'static El = &topic.els[cur.get()];
         let form = topic.trees[ctx.form.get()].form.clone();
         let rev = reverse.get() && !el.def.is_empty();
-        let question = if rev { el.def.clone() } else { el.term(&form).to_string() };
+        let question = if rev { el.def.clone() } else { el.display_name(&form).to_string() };
         let ask = if rev { "Какой это термин?" } else { "Что это и в какой группе?" };
         view! {
             <div class="flash-face">
@@ -1078,14 +1957,18 @@ fn Cards(ctx: Ctx) -> impl IntoView {
                 <div class="flash-a">
                     {if rev {
                         view! {
-                            <p class="flash-term">{el.term(&form).to_string()}</p>
+                            <p class="flash-term">{el.display_name(&form)}</p>
+                            {name_detail(el, &form)}
                             {(!other.is_empty()).then(|| view! { <p class="flash-other">{other.clone()}</p> })}
                         }
                         .into_any()
                     } else {
+                        let full = topic.class_of(el).is_some();
                         view! {
+                            {name_detail(el, &form)}
                             {(!other.is_empty()).then(|| view! { <p class="flash-other">{other.clone()}</p> })}
-                            {(!el.def.is_empty()).then(|| view! { <p class="flash-def">{el.def.clone()}</p> })}
+                            {(!full && !el.def.is_empty()).then(|| view! { <p class="flash-def">{el.def.clone()}</p> })}
+                            {full.then(|| char_view(topic, el, 1))}
                         }
                         .into_any()
                     }}

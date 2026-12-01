@@ -11,10 +11,15 @@
 """
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from html import escape
+from importlib.util import find_spec
+from math import ceil
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import memlib as M  # noqa: E402
@@ -27,6 +32,9 @@ PFX = {"lat": "Л", "rus": "Р"}
 NAME = {"lat": "Латынь", "rus": "Русский"}
 OTHER = {"lat": "rus", "rus": "lat"}
 EOSIN, HEMA = "#b0306a", "#3f3180"
+POINTS = ("Название", "Назначение", "Состав", "Способ получения", "Практическое применение")
+CARD_WIDTH, CARD_HEIGHT = 100, 37
+NORMAL_ANSWER_PT, COMPACT_ANSWER_PT = 9.5, 8.5
 
 
 def tag(form, code):
@@ -53,6 +61,10 @@ def same_structure(flats):
 
 def both(text_lat, text_rus):
     return text_lat if not text_rus or text_lat == text_rus else f"{text_lat} ({text_rus})"
+
+
+def term_name(element, form):
+    return (element.get("short") if form == "rus" else None) or element[form]
 
 
 # ---------- шпаргалка ----------
@@ -85,7 +97,7 @@ def cheat_html(data, flats):
             if not n["leaf"]:
                 body = f'<div class="rule">делим: {escape(both(n["rule"], r["rule"]) if r else n["rule"])}</div>'
             else:
-                items = "".join(f'<li><b>{escape(els[i][form])}</b>'
+                items = "".join(f'<li><b>{escape(term_name(els[i], form))}</b>'
                                 f'{" — " + escape(els[i][OTHER[form]]) if els[i].get(OTHER[form]) else ""}</li>'
                                 for i in n["items"])
                 img = f'<div class="img">{escape(n["image"])}</div>' if n["image"] else ""
@@ -105,9 +117,9 @@ h1 {{ font-size: 15pt; margin: 0 0 1mm; }}
 .sub {{ color: #666; margin: 0 0 4mm; }}
 h2 {{ font-size: 11pt; margin: 4mm 0 2mm; color: {HEMA}; border-bottom: 0.3mm solid #ddd; padding-bottom: 1mm; }}
 section {{ break-inside: auto; }}
-table.f {{ border-collapse: collapse; margin-bottom: 2.5mm; width: 100%; }}
+table.f {{ border-collapse: collapse; margin-bottom: 2.5mm; width: 100%; table-layout: fixed; }}
 table.f th {{ text-align: left; width: 26mm; font-weight: 400; color: #777; vertical-align: top; padding: 0.6mm 2mm 0.6mm 0; }}
-table.f td {{ padding: 0.6mm 0; }}
+table.f td {{ padding: 0.6mm 0; overflow-wrap: anywhere; }}
 td.code {{ font: 700 10pt "Courier New", monospace; color: {HEMA}; }}
 .tree {{ column-count: 2; column-gap: 7mm; }}
 .node {{ break-inside: avoid; margin-bottom: 1.6mm; }}
@@ -117,12 +129,25 @@ td.code {{ font: 700 10pt "Courier New", monospace; color: {HEMA}; }}
 .anc {{ color: {EOSIN}; font-weight: 700; }}
 .rule, .img {{ color: #555; font-style: italic; }}
 ul {{ margin: 0.5mm 0 0; padding-left: 4mm; }}
+.algorithm {{ break-inside: avoid; border: 0.3mm solid #ddd; padding: 2mm 3mm; }}
+.algorithm ol {{ display: flex; flex-wrap: wrap; column-gap: 6mm; margin: 1mm 0 0; padding-left: 4mm; }}
+.algorithm li {{ margin-right: 2mm; }}
+.algorithm + .sub {{ margin-top: 1mm; }}
+.with-characteristics .tree {{ line-height: 1.23; }}
+.with-characteristics .node {{ margin-bottom: 1.3mm; }}
 """
     n = len(data["elements"])
+    source = f'<p class="sub">{escape(data["source"])}</p>' if data.get("classes") and data.get("source") else ""
+    algorithm = ""
+    if data.get("classes"):
+        points = "".join(f"<li>{point}</li>" for point in POINTS)
+        algorithm = (f'<div class="algorithm"><b>Порядок ответа о препарате</b>'
+                     f'<ol>{points}</ol></div>')
+    body_class = ' class="with-characteristics"' if algorithm else ""
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>{escape(data.get("title", ""))}</title>'
-            f'<style>{css}</style></head><body><h1>{escape(data.get("title", ""))}</h1>'
+            f'<style>{css}</style></head><body{body_class}><h1>{escape(data.get("title", ""))}</h1>'
             f'<p class="sub">{n} {M.plural(n, "термин", "термина", "терминов")} · каждый термин ровно в одной группе, '
-            f'исключений нет</p>{"".join(parts)}</body></html>')
+            f'исключений нет</p>{algorithm}{source}{"".join(parts)}</body></html>')
 
 
 # ---------- карточки ----------
@@ -136,7 +161,73 @@ def fit(html_text, n_chars, base_pt, capacity):
     return f'<span style="font-size:{pt:.1f}pt;line-height:1.12">{html_text}</span>'
 
 
-def cards(data, flats):
+def characteristic(element, classes):
+    """Пять пунктов. Уточнение препарата заменяет общий ответ для класса."""
+    cls = classes.get(element.get("cls"))
+    if cls is None:
+        return []
+    specific = element.get("ch") or {}
+    values = [term_name(element, "rus")]
+    for key in ("purpose", "composition", "production", "application"):
+        value = (specific.get(key) or "").strip()
+        if not value or value.lower().startswith(("как у класса", "как у группы", "как в группе")):
+            value = cls.get(key) or ""
+        if isinstance(value, list):
+            value = " ".join(sentence.rstrip(". ") + "." for sentence in value if sentence.strip())
+        values.append(value or "Не указано.")
+    return values
+
+
+def characteristic_back(values, size):
+    rows = []
+    for i, (label, value) in enumerate(zip(POINTS, values), 1):
+        rows.append(f'<div style="margin-bottom:0.45mm">'
+                    f'<b style="color:{HEMA}">{i}. {label}</b>&ensp;{escape(value)}</div>')
+    return (f'<div class="answer" style="display:flow-root;text-align:left;'
+            f'font:400 {size}pt/1.13 Arial,sans-serif;overflow-wrap:anywhere">{"".join(rows)}</div>')
+
+
+def characteristic_layout(data, tmp):
+    """Замеряем каждый ответ в Chrome, чтобы таблица не растягивала строки оборота."""
+    classes = data.get("classes") or {}
+    points = {}
+    for element in data["elements"]:
+        answer = characteristic(element, classes)
+        if answer:
+            points[element["id"]] = answer
+    if not points:
+        return {}, CARD_HEIGHT
+    answers = "".join(characteristic_back(answer, NORMAL_ANSWER_PT) for answer in points.values())
+    # 100 мм за вычетом полей по 3 мм, рамки и запаса на округление при печати.
+    script = f"""
+<script>
+const heights = [...document.querySelectorAll('.answer')].map(answer => {{
+    const normal = answer.getBoundingClientRect().height;
+    answer.style.fontSize = '{COMPACT_ANSWER_PT}pt';
+    return [normal, answer.getBoundingClientRect().height];
+}});
+document.getElementById('heights').textContent = JSON.stringify(heights);
+</script>
+"""
+    src = Path(tmp) / "measure.html"
+    src.write_text('<!doctype html><meta charset="utf-8"><style>.answer{width:93.5mm}</style>'
+                   f'{answers}<pre id="heights"></pre>{script}', encoding="utf-8")
+    dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu",
+                          f"--user-data-dir={Path(tmp) / 'measure-profile'}", "--dump-dom", src.as_uri()],
+                         check=True, capture_output=True, text=True).stdout
+    match = re.search(r'<pre id="heights">(.*?)</pre>', dom)
+    if not match:
+        raise ValueError("Chrome не вернул высоту ответов.")
+    heights = json.loads(match[1])
+    # CSS-пиксели переводим в мм и учитываем поля сверху и снизу плюс рамку.
+    height = max(CARD_HEIGHT, ceil(max(compact for _, compact in heights) * 25.4 / 96 + 3))
+    available = (height - 3) * 96 / 25.4
+    cards_by_id = {i: characteristic_back(answer, NORMAL_ANSWER_PT if normal <= available else COMPACT_ANSWER_PT)
+                   for (i, answer), (normal, _) in zip(points.items(), heights, strict=True)}
+    return cards_by_id, height
+
+
+def cards(data, flats, characteristics):
     els = {e["id"]: e for e in data["elements"]}
     forms = list(flats)
     merged = same_structure(flats)
@@ -145,7 +236,13 @@ def cards(data, flats):
     for e in data["elements"]:
         front_form = "lat" if e.get("lat") else "rus"
         back_form = OTHER[front_form]
-        front_text = e[front_form]
+        front_text = term_name(e, front_form)
+        answer = characteristics.get(e["id"])
+        if answer:
+            front = fit(escape(front_text), len(front_text), 19, 60)
+            prompt = '<span ' + small + '>Расскажите о препарате по пяти пунктам</span>'
+            out.append({"front": front + prompt, "color": EOSIN, "back": answer})
+            continue
         codes, anchor = [], ""
         for form in forms:
             code = flats[form]["leafOf"].get(e["id"])
@@ -169,9 +266,9 @@ def cards(data, flats):
         for n in flat["nodes"]:
             t = tag(form, n["code"]) + (f' / {tag("rus", n["code"])}' if merged else "")
             if n["leaf"]:
-                names = "; ".join(els[i][form] for i in n["items"])
+                names = "; ".join(term_name(els[i], form) for i in n["items"])
                 if merged:
-                    names += " / " + "; ".join(els[i]["rus"] for i in n["items"])
+                    names += " / " + "; ".join(term_name(els[i], "rus") for i in n["items"])
                 back = fit(escape(names), len(names), 11, 170)
                 front = (f'{t}<span {small}>{escape(path_text(flat, n["code"]))}'
                          f'<br>{n["count"]} {M.plural(n["count"], "термин", "термина", "терминов")} — какие?</span>')
@@ -184,6 +281,25 @@ def cards(data, flats):
                 rule = both(n["rule"], rus[n["code"]]["rule"]) if merged else n["rule"]
                 out.append({"front": front, "back_title": rule, "color": HEMA, "back": escape(kids)})
     return out
+
+
+def pdf_preview(renderer, pdf, output, tmp):
+    from PIL import Image
+
+    stem = Path(tmp) / "preview"
+    subprocess.run([renderer, "-r", "96", "-png", pdf, str(stem)], check=True)
+    pages = sorted(stem.parent.glob("preview-*.png"), key=lambda p: int(p.stem.split("-")[-1]))
+    with Image.open(pages[0]) as first:
+        width, height = first.size
+    sheets = len(pages) // 2
+    preview = Image.new("RGB", (2 * width + 30, (height + 20) * sheets - 20), "white")
+    for i, page in enumerate(pages):
+        x = width + 30 if i % 2 else 0
+        y = (height + 20) * (i // 2)
+        with Image.open(page) as img:
+            preview.paste(img, (x, y))
+    preview.save(output)
+    print(f"Превью: {output} (слева лицевая, справа оборот, как он лежит в файле)")
 
 
 def main():
@@ -199,24 +315,30 @@ def main():
             sys.exit("PDF не собран: сначала исправьте ошибки (tools/verify.py).")
     flats = {f: flatten(data, f) for f in ("lat", "rus") if f in data.get("trees", {})}
     folder = os.path.dirname(os.path.abspath(path))
-    tmp = tempfile.mkdtemp(prefix="memtree-")
+    with tempfile.TemporaryDirectory(prefix="memtree-") as tmp:
+        src = Path(tmp) / "cheat.html"
+        src.write_text(cheat_html(data, flats), encoding="utf-8")
+        out = os.path.join(folder, "шпаргалка.pdf")
+        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--user-data-dir={os.path.join(tmp, 'chrome')}", f"--print-to-pdf={out}", src.as_uri()],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print("Готово:", out, flush=True)
 
-    src = os.path.join(tmp, "cheat.html")
-    with open(src, "w", encoding="utf-8") as f:
-        f.write(cheat_html(data, flats))
-    out = os.path.join(folder, "шпаргалка.pdf")
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--user-data-dir={os.path.join(tmp, 'chrome')}", f"--print-to-pdf={out}", "file://" + src],
-                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print("Готово:", out)
-
-    cj = os.path.join(tmp, "cards.json")
-    with open(cj, "w", encoding="utf-8") as f:
-        json.dump(cards(data, flats), f, ensure_ascii=False)
-    subprocess.run([sys.executable, MAKE_CARDS, cj, os.path.join(folder, "карточки.pdf"),
-                    "--w", "100", "--h", "37", "--front-pt", "19", "--back-pt", "11",
-                    "--title", data.get("title", "Карточки"),
-                    "--preview", os.path.join(folder, "карточки_превью.png")], check=True)
+        characteristics, height = characteristic_layout(data, tmp)
+        cj = os.path.join(tmp, "cards.json")
+        with open(cj, "w", encoding="utf-8") as f:
+            json.dump(cards(data, flats, characteristics), f, ensure_ascii=False)
+        pdf = os.path.join(folder, "карточки.pdf")
+        preview = os.path.join(folder, "карточки_превью.png")
+        renderer = shutil.which("pdftoppm") if find_spec("PIL") else None
+        command = [sys.executable, MAKE_CARDS, cj, pdf,
+                   "--w", str(CARD_WIDTH), "--h", str(height), "--front-pt", "19", "--back-pt", "11",
+                   "--title", data.get("title", "Карточки")]
+        if renderer is None:
+            command.extend(["--preview", preview])
+        subprocess.run(command, check=True)
+        if renderer is not None:
+            pdf_preview(renderer, pdf, preview, tmp)
 
 
 if __name__ == "__main__":

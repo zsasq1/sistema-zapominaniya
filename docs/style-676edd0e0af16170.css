@@ -124,7 +124,9 @@ h1:focus { outline: none; }
   color: var(--blue-text); font-size: 17px; text-decoration: none; transition: opacity 200ms ease; }
 .back .ic { width: 26px; height: 26px; stroke-width: 2.4; }
 .back:active { opacity: 0.5; }
-.tabs { width: min(360px, 100%); }
+.tabs { width: min(calc(var(--n) * 112px), 100%); }
+.tabs .seg-item { gap: 5px; padding: 0 6px; }
+.tabs .ic { width: 16px; height: 16px; }
 .nav-end { width: 1px; }
 
 .phead { padding: 32px var(--gutter-r) 8px var(--gutter); animation: appear 500ms var(--ease-out) both; }
@@ -299,6 +301,64 @@ h1:focus { outline: none; }
 .cards-foot { margin: 0; text-align: center; color: var(--text-2); font-size: 15px; }
 .cards-foot .link { min-height: 32px; display: inline; }
 
+/* ---------- разбор и тест ---------- */
+.study .flash { grid-template-columns: minmax(0, 1fr); }
+.full-name, .src { margin: 0; color: var(--text-2); font-size: 15px; overflow-wrap: anywhere; }
+.src { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.src a { text-underline-offset: 0.18em; }
+.term-full-name, .char-def .full-name, .cls .src, .char-def .src { font-size: 13px; }
+.char, .pts { margin: 0; padding: 0; list-style: none; }
+.char > li, .pt { padding: 10px 0; border-top: 0.5px solid var(--sep); }
+.char > li, .pt-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; }
+.pt-head { grid-template-columns: auto minmax(0, 1fr) auto; margin: 0; color: var(--text-2); }
+.pt.shown .pt-head, .pt.next .pt-head { color: var(--text); }
+.pt-body { margin: 5px 0 0 32px; }
+.pt-n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fill);
+  color: var(--text-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pt.next .pt-n { background: var(--blue-bg); color: var(--blue-text); }
+.pt-h, .pt-text, .pt-imm, .cls-def { margin: 0; overflow-wrap: anywhere; }
+.pt-h { font-weight: 650; }
+.pt-c > :not(:first-child), .pt-imm { margin-top: 4px; }
+.pt-own-h { display: block; color: var(--text-2); font-size: 0.87em; font-weight: 500; }
+.char + .src { margin-top: 10px; }
+.char-def .pt-n { width: 20px; height: 20px; font-size: 12px; }
+.cls { width: 0; min-width: 100%; background: var(--surface); border-radius: 12px; }
+.cls summary, .quiz-explain summary { list-style: none; cursor: pointer; }
+.cls summary::-webkit-details-marker, .quiz-explain summary::-webkit-details-marker { display: none; }
+.cls summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; }
+.cls-ic { display: inline-flex; color: var(--text-2); }
+.cls-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.cls-t b { color: var(--text); font-weight: 600; }
+.cls[open] .f-chev .ic, .quiz-explain[open] summary .ic { transform: rotate(180deg); }
+.cls-body { display: grid; gap: 10px; padding: 0 10px 12px; font-size: 13px; }
+.cls-sec { border-top: 0.5px solid var(--sep); padding-top: 8px; }
+.nums, .production-points { margin: 4px 0 0; padding-left: 1.15em; overflow-wrap: anywhere; }
+.production-points > li + li { margin-top: 4px; }
+.analyze-toggle { justify-self: center; margin-top: -6px; }
+.study-actions { flex-wrap: wrap; align-items: center; }
+.study-actions .btn { flex: 0 1 auto; max-width: 100%; padding: 10px 20px; line-height: 1.25; }
+.result { margin: 0; font-weight: 600; }
+.result.ok { color: var(--green); }
+.result.no { color: var(--red); }
+.quiz-progress { display: grid; gap: 8px; }
+.quiz-track { height: 4px; border-radius: 999px; overflow: hidden; background: var(--fill); }
+.quiz-track span { display: block; height: 100%; background: var(--blue); transform-origin: left center; transition: transform var(--t-ui) var(--ease-out); }
+.quiz-context { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.quiz-question { margin: 0; font: 700 clamp(22px, 5vw, 29px)/1.22 var(--font-display); letter-spacing: -0.02em; }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 46px; padding: 8px 10px;
+  border: 0; border-radius: 12px; background: var(--surface-2); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.opt:disabled { cursor: auto; opacity: 1; }
+.opt-n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--fill); color: var(--text-2); font-size: 13px; }
+.opt.right { background: var(--green-bg); }
+.opt.wrong { background: var(--red-bg); }
+.opt.right .ic { color: var(--green); }
+.opt.wrong .ic { color: var(--red); }
+.quiz-explain summary { display: flex; align-items: center; gap: 6px; min-height: 36px; color: var(--blue-text); }
+.quiz-explain summary .ic { transition: transform var(--t-ui) var(--ease-out); }
+.quiz-finish { min-height: 200px; align-content: center; text-align: center; }
+.quiz-total { margin: 0; color: var(--text-2); }
+
 /* ---------- наведение: только мышь ---------- */
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { filter: brightness(1.12); }
@@ -309,15 +369,21 @@ h1:focus { outline: none; }
   .seg-item:not([aria-current="page"]):not(.on):hover { opacity: 0.7; }
   .hint-btn:hover { background: rgba(255, 214, 10, 0.2); }
   .formula summary:hover .fsum b { color: var(--blue-text); }
+  .opt:not(:disabled):hover { background: var(--surface-3); }
 }
 @media (hover: none) { .keys { display: none; } }
 @media (pointer: coarse) { .seg-item { min-height: 40px; } }
 
-@media (max-width: 560px) {
+@media (max-width: 720px) {
   .nav { grid-template-columns: auto minmax(0, 1fr); }
   .back-t, .nav-end { display: none; }
   .tabs { width: 100%; }
+}
+
+@media (max-width: 560px) {
   .seg-item { padding: 0 8px; }
+  .tabs .seg-item { flex-direction: column; min-height: 44px; gap: 2px; padding: 3px 1px; font-size: clamp(10px, 2.8vw, 12px); }
+  .study .flash { padding: 20px 16px; }
   .topic { padding: 22px 20px; border-radius: 22px; }
         .fbody { padding-left: 16px; }
   .wrap { gap: 44px; }
@@ -329,6 +395,6 @@ h1:focus { outline: none; }
   .flash-face, .flash-a { animation-name: fade; }
   .kids > .row, .topic { animation-delay: 0ms !important; }
   .btn:active, .node:active, .term-btn:active, .tbtn:active, .judge button:active, .hint-btn:active { transform: none; }
-  .seg .thumb, .chev .ic, .f-chev .ic, .fill { transition-duration: 0ms; }
+  .seg .thumb, .chev .ic, .f-chev .ic, .fill, .quiz-track span, .quiz-explain summary .ic { transition-duration: 0ms; }
   #boot { animation: none; }
 }
