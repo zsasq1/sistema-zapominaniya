@@ -37,6 +37,8 @@ struct RawData {
     elements: Vec<RawElement>,
     #[serde(default)]
     trees: BTreeMap<String, Tree>,
+    /// "site": false — тема не показывается на сайте (например, контрольный пример)
+    site: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -264,7 +266,7 @@ fn topics() -> &'static [Topic] {
     static T: OnceLock<Vec<Topic>> = OnceLock::new();
     T.get_or_init(|| {
         let raw: Vec<RawTopic> = serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/topics.json"))).unwrap_or_default();
-        raw.into_iter().map(build).filter(|t| !t.trees.is_empty()).collect()
+        raw.into_iter().filter(|r| r.data.site != Some(false)).map(build).filter(|t| !t.trees.is_empty()).collect()
     })
 }
 
@@ -418,22 +420,6 @@ fn focus_heading() {
 const I_CHEVRON: &[&str] = &["m9 18 6-6-6-6"];
 const I_LEFT: &[&str] = &["m15 18-6-6 6-6"];
 const I_DOWN: &[&str] = &["m6 9 6 6 6-6"];
-const I_MAP: &[&str] = &[
-    "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z",
-    "M15 5.764v15",
-    "M9 3.236v15",
-];
-const I_EYE_OFF: &[&str] = &[
-    "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
-    "M14.084 14.158a3 3 0 0 1-4.242-4.242",
-    "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
-    "m2 2 20 20",
-];
-const I_LAYERS: &[&str] = &[
-    "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
-    "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
-    "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
-];
 const I_CHECK: &[&str] = &["M20 6 9 17l-5-5"];
 const I_X: &[&str] = &["M18 6 6 18", "m6 6 12 12"];
 const I_FILE: &[&str] = &["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4"];
@@ -500,32 +486,11 @@ fn Home() -> impl IntoView {
         <div class="wrap">
             <header class="hero">
                 <h1>"Карты знаний"</h1>
-                <p class="lead">
-                    "Каждая тема — дерево. Группа делится на 2–3 ветки по признаку, который можно проверить, и без исключений. Раскрывайте его слева направо и запоминайте по мнемоникам."
-                </p>
             </header>
-            <ul class="modes" aria-label="Режимы">
-                <li>
-                    {icon(I_MAP)}
-                    <b>"Карта"</b>
-                    <span>"Как устроена тема и как запомнить каждую группу."</span>
-                </li>
-                <li>
-                    {icon(I_EYE_OFF)}
-                    <b>"Вспомнить"</b>
-                    <span>"Термины скрыты: вспоминаете по подсказке и отмечаете себя."</span>
-                </li>
-                <li>
-                    {icon(I_LAYERS)}
-                    <b>"Карточки"</b>
-                    <span>"Повторение: то, что не знали, выпадает чаще."</span>
-                </li>
-            </ul>
             <section class="topics" aria-labelledby="topics-h">
                 <h2 id="topics-h" class="sect">"Темы"</h2>
                 {topics().iter().map(topic_card).collect_view()}
             </section>
-            <footer class="foot">"Отметки «не знал» хранятся только в этом браузере."</footer>
         </div>
     }
 }

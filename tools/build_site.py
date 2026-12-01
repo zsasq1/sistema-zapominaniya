@@ -10,6 +10,8 @@
   4. результат копируется в docs/, туда же — PDF каждой темы (docs/<slug>/shpargalka.pdf, kartochki.pdf),
      картинки темы (<тема>/картинки/*.svg → docs/<slug>/pics/) и короткий адрес docs/<slug>/ → карта темы (#/<slug>).
 
+Тема с "site": false в дерево.json (например, контрольный пример) на сайт не попадает.
+
 Картинки: <тема>/картинки/<код группы>.svg (root.svg — для «Все термины»), рядом <код>.txt — подпись
 для незрячих. Сайт показывает картинку в блоке «Как запомнить» этой группы и в карточках её терминов.
 Папка docs/ собирается заново при каждом запуске — руками её не правьте.
@@ -80,6 +82,9 @@ def main():
     items, used = [], set()
     for name, folder, tree in topics():
         data = M.load(tree)
+        if data.get("site") is False:
+            print(f"тема «{name}» скрыта (\"site\": false) — на сайт не попадает")
+            continue
         for e in data["elements"]:
             e["id"] = str(e["id"])
         for form in data.get("trees", {}):
