@@ -2,7 +2,8 @@
 //!
 //! Каждая тема — дерево из 2–3 групп на уровень. Карта раскрывается слева направо:
 //! нажатие на группу открывает её ветки справа, у конечной группы справа появляются термины.
-//! Режимы: «Карта» (всё видно), «Вспомнить» (термины скрыты), «Карточки» (повторение по ошибкам).
+//! Режимы: «Учить» (занятие собирается само, learn.rs), «Карта», «Вспомнить», «Карточки»,
+//! а у тем с типами препаратов ещё «Разбор» и «Тест». Сроки повторений считает memory.rs, меню — menu.rs.
 //! Данные вшиваются при сборке: build.rs читает все `<тема>/дерево.json`.
 
 use leptos::prelude::*;
@@ -11,6 +12,11 @@ use wasm_bindgen::JsCast;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::OnceLock;
+
+mod learn;
+mod memory;
+mod menu;
+use memory::{Grade, Memory};
 
 // ---------- данные из дерево.json ----------
 
@@ -252,6 +258,18 @@ fn rule_text(n: &Node) -> Option<String> {
     }
 }
 
+fn collect_ids(n: &Node, out: &mut Vec<String>) {
+    out.extend(n.items.iter().map(sval));
+    n.children.iter().for_each(|c| collect_ids(c, out));
+}
+
+/// Термины листа в порядке мнемоники (Ч-С-Т-Б), остальные — следом.
+fn mnemonic_order(node: &Node) -> Vec<String> {
+    let mut ids: Vec<String> = node.key.keys().filter(|k| node.items.iter().any(|v| sval(v) == **k)).cloned().collect();
+    ids.extend(node.items.iter().map(sval).filter(|i| !node.key.contains_key(i)));
+    ids
+}
+
 fn all_codes(n: &Node, code: &str, out: &mut HashSet<String>) {
     out.insert(code.to_string());
     for (i, c) in n.children.iter().enumerate() {
@@ -396,6 +414,29 @@ fn save_errors(slug: &str, e: &HashMap<String, u32>) {
     }
 }
 
+fn memory_key(slug: &str) -> String {
+    format!("karta-pamyat:{slug}")
+}
+
+/// Память темы. Термины, отмеченные «не знал» до появления занятий, встают в очередь на сегодня.
+fn load_memory(topic: &Topic) -> Memory {
+    let mut m: Memory = storage()
+        .and_then(|s| s.get_item(&memory_key(&topic.slug)).ok().flatten())
+        .and_then(|v| serde_json::from_str(&v).ok())
+        .unwrap_or_default();
+    let day = memory::today();
+    for id in load_errors(&topic.slug).keys().filter(|id| topic.idx.contains_key(*id)) {
+        m.seed_weak(id, day);
+    }
+    m
+}
+
+fn save_memory(slug: &str, m: &Memory) {
+    if let (Some(s), Ok(v)) = (storage(), serde_json::to_string(m)) {
+        let _ = s.set_item(&memory_key(slug), &v);
+    }
+}
+
 /// «Знал» — вес термина −1, «не знал» — +3 (не больше 10). Слабые термины выпадают чаще.
 fn mark(errors: RwSignal<HashMap<String, u32>>, id: &str, knew: bool) {
     errors.update(|e| {
@@ -418,7 +459,7 @@ fn pick(topic: &Topic, e: &HashMap<String, u32>, prev: Option<usize>) -> usize {
         .enumerate()
         .map(|(i, el)| if Some(i) == prev { 0.0 } else { 1.0 + 3.0 * f64::from(*e.get(&el.id).unwrap_or(&0)) })
         .collect();
-    let mut r = js_sys::Math::random() * w.iter().sum::<f64>();
+    let mut r = random() * w.iter().sum::<f64>();
     for (i, x) in w.iter().enumerate() {
         if r < *x {
             return i;
@@ -428,10 +469,12 @@ fn pick(topic: &Topic, e: &HashMap<String, u32>, prev: Option<usize>) -> usize {
     if prev == Some(0) { 1 } else { 0 }
 }
 
-// ---------- маршруты: #/ , #/<тема>, #/<тема>/vspomnit, /kartochki, /razbor, /test ----------
+// ---------- маршруты: #/ , #/<тема>, #/<тема>/uchit, /vspomnit, /kartochki, /razbor, /test ----------
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
+    /// «Учить»: занятие, которое собирается само
+    Learn,
     Map,
     Recall,
     Cards,
@@ -443,7 +486,7 @@ enum Mode {
 
 /// Режимы темы: «Характеристика» и «Тест» — только у тем с типами препаратов.
 fn topic_modes(t: &Topic) -> Vec<(Mode, &'static str, &'static [&'static str])> {
-    let mut m = vec![(Mode::Map, "Карта", I_MAP), (Mode::Recall, "Вспомнить", I_EYE_OFF), (Mode::Cards, "Карточки", I_LAYERS)];
+    let mut m = vec![(Mode::Learn, "Учить", I_SPARK), (Mode::Map, "Карта", I_MAP), (Mode::Recall, "Вспомнить", I_EYE_OFF), (Mode::Cards, "Карточки", I_LAYERS)];
     if t.has_char() {
         m.push((Mode::Char, "Разбор", I_CLIPBOARD));
         m.push((Mode::Quiz, "Тест", I_LIST_CHECKS));
@@ -460,6 +503,7 @@ fn parse_route(h: &str) -> (String, Mode) {
     let mut it = s.split('/');
     let slug = it.next().unwrap_or("").to_string();
     let mode = match it.next() {
+        Some("uchit") => Mode::Learn,
         Some("vspomnit") => Mode::Recall,
         Some("kartochki") => Mode::Cards,
         Some("razbor") => Mode::Char,
@@ -471,6 +515,7 @@ fn parse_route(h: &str) -> (String, Mode) {
 
 fn mode_href(slug: &str, m: Mode) -> String {
     match m {
+        Mode::Learn => format!("#/{slug}/uchit"),
         Mode::Map => format!("#/{slug}"),
         Mode::Recall => format!("#/{slug}/vspomnit"),
         Mode::Cards => format!("#/{slug}/kartochki"),
@@ -493,13 +538,19 @@ fn reduced_motion() -> bool {
 
 /// После перехода на другую тему фокус — на заголовок (для чтения с экрана и клавиатуры).
 fn focus_heading() {
-    request_animation_frame(|| {
+    focus_on(".phead h1");
+}
+
+fn focus_on(selector: &'static str) {
+    request_animation_frame(move || {
         if let Some(h) = web_sys::window()
             .and_then(|w| w.document())
-            .and_then(|d| d.query_selector(".phead h1").ok().flatten())
+            .and_then(|d| d.query_selector(selector).ok().flatten())
             .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
         {
-            let _ = h.focus();
+            let opts = web_sys::FocusOptions::new();
+            opts.set_prevent_scroll(true);
+            let _ = h.focus_with_options(&opts);
         }
     });
 }
@@ -507,7 +558,16 @@ fn focus_heading() {
 // ---------- значки (контуры в стиле Lucide, 24×24) ----------
 
 const I_CHEVRON: &[&str] = &["m9 18 6-6-6-6"];
-const I_LEFT: &[&str] = &["m15 18-6-6 6-6"];
+const I_SPARK: &[&str] = &[
+    "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z",
+];
+const I_GRID: &[&str] = &[
+    "M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z",
+    "M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z",
+    "M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    "M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+];
+const I_BOOK: &[&str] = &["M12 7v14", "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"];
 const I_DOWN: &[&str] = &["m6 9 6 6 6-6"];
 const I_MAP: &[&str] = &[
     "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z",
@@ -583,7 +643,8 @@ fn App() -> impl IntoView {
         }
         s
     });
-    move || {
+    provide_context(menu::MenuState(RwSignal::new(false)));
+    let page = move || {
         let s = slug.get();
         match topics().iter().find(|t| !s.is_empty() && t.slug == s) {
             Some(t) => {
@@ -591,10 +652,14 @@ fn App() -> impl IntoView {
                 view! { <TopicPage topic=t mode=mode /> }.into_any()
             }
             None => {
-                set_title("Карты запоминания");
+                set_title("Карты знаний");
                 view! { <Home /> }.into_any()
             }
         }
+    };
+    view! {
+        {page}
+        <menu::Menu slug=slug mode=mode />
     }
 }
 
@@ -603,6 +668,7 @@ fn App() -> impl IntoView {
 #[component]
 fn Home() -> impl IntoView {
     view! {
+        <header class="nav home-nav"><menu::MenuButton /></header>
         <div class="wrap">
             <header class="hero">
                 <h1>"Карты знаний"</h1>
@@ -619,23 +685,34 @@ fn topic_card(t: &'static Topic) -> impl IntoView {
     let tv = &t.trees[0];
     let f = tv.tree.formula.clone().unwrap_or_default();
     let (slogan, _) = split_phrase(f.phrase.as_deref().unwrap_or(""));
-    let weak = load_errors(&t.slug).len();
+    let mem = load_memory(t);
+    let (due, left, sure, total) = (learn::due_today(t, &mem), learn::new_left(t, &mem), learn::remembered(t, &mem), t.els.len());
+    let today = match (due, left) {
+        (0, 0) => "На сегодня всё повторено".to_string(),
+        (0, n) if n == total => "Ещё не начинали".to_string(),
+        (0, n) => format!("Повторений нет · новых осталось {n}"),
+        (d, _) => format!("Сегодня повторить: {d}"),
+    };
     let meta = format!(
         "{} · {} · {}",
-        plural(t.els.len(), "термин", "термина", "терминов"),
+        plural(total, "термин", "термина", "терминов"),
         plural(tv.leaves, "группа", "группы", "групп"),
         plural(tv.depth, "уровень", "уровня", "уровней")
     );
     view! {
         <article class="topic">
-            <div class="topic-head">
-                <h3><a href=mode_href(&t.slug, Mode::Map)>{t.title.clone()}</a></h3>
-                {(weak > 0).then(|| view! { <span class="chip weak">{format!("слабых: {weak}")}</span> })}
-            </div>
+            <h3><a href=mode_href(&t.slug, Mode::Learn)>{t.title.clone()}</a></h3>
             <p class="meta">{meta}</p>
             {(!slogan.is_empty()).then(|| view! { <p class="slogan">{icon(I_BULB)}<span>{slogan}</span></p> })}
+            <div class="tmem">
+                <div class="progress" role="progressbar" aria-label="Держится в памяти" aria-valuemin="0" aria-valuemax=total.to_string() aria-valuenow=sure.to_string()>
+                    <div class="fill" style=format!("transform: scaleX({:.4})", sure as f64 / total.max(1) as f64)></div>
+                </div>
+                <p class="meta">{format!("В памяти ≈ {sure} из {total} · {today}")}</p>
+            </div>
             <div class="links">
-                <a class="btn primary" href=mode_href(&t.slug, Mode::Map)>"Открыть"</a>
+                <a class="btn primary" href=mode_href(&t.slug, Mode::Learn)>"Учить"</a>
+                <a class="link" href=mode_href(&t.slug, Mode::Map)>{icon(I_MAP)} "Карта"</a>
                 <a class="link" href=format!("{}/shpargalka.pdf", t.slug) target="_blank">{icon(I_FILE)} "Шпаргалка A4"</a>
                 <a class="link" href=format!("{}/kartochki.pdf", t.slug) target="_blank">{icon(I_FILE)} "Карточки для печати"</a>
             </div>
@@ -656,6 +733,21 @@ struct Ctx {
     /// отметки текущей проверки «Вспомнить»: id → вспомнил ли
     judged: RwSignal<HashMap<String, bool>>,
     errors: RwSignal<HashMap<String, u32>>,
+    mem: RwSignal<Memory>,
+    /// раскрыта вся карта сразу: без размытия, иначе сотня карточек тормозит
+    bulk: RwSignal<bool>,
+}
+
+impl Ctx {
+    /// Ответ из любого режима: вес ошибки и срок следующего повторения.
+    fn grade(self, id: &str, g: Grade) {
+        mark(self.errors, id, g != Grade::Again);
+        self.mem.update(|m| m.review(id, g, memory::today()));
+    }
+
+    fn mark(self, id: &str, knew: bool) {
+        self.grade(id, if knew { Grade::Good } else { Grade::Again });
+    }
 }
 
 #[component]
@@ -669,7 +761,10 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         revealed: RwSignal::new(HashSet::new()),
         judged: RwSignal::new(HashMap::new()),
         errors: RwSignal::new(load_errors(&topic.slug)),
+        mem: RwSignal::new(load_memory(topic)),
+        bulk: RwSignal::new(false),
     };
+    Effect::new(move |_| ctx.mem.with(|m| save_memory(&topic.slug, m)));
     Effect::new(move |_| ctx.errors.with(|e| save_errors(&topic.slug, e)));
     Effect::new(move |_| {
         mode.track();
@@ -695,6 +790,7 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
             }
         })
         .collect_view();
+    let mode_name = move || topic_modes(topic).into_iter().find(|m| m.0 == mode.get()).map_or("Карта", |m| m.1);
     let thumb = move || {
         let m = mode.get();
         format!("transform: translateX({}%)", order.iter().position(|x| *x == m).unwrap_or(0) * 100)
@@ -771,12 +867,14 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         Mode::Cards => 1,
         Mode::Char if topic.has_char() => 2,
         Mode::Quiz if topic.has_char() => 3,
+        Mode::Learn => 4,
         _ => 0,
     });
     let body = move || match screen.get() {
         1 => view! { <div class="swap"><Cards ctx=ctx /></div> }.into_any(),
         2 => view! { <div class="swap"><Analyze ctx=ctx /></div> }.into_any(),
         3 => view! { <div class="swap"><Quiz ctx=ctx /></div> }.into_any(),
+        4 => view! { <learn::Learn ctx=ctx /> }.into_any(),
         _ => view! { <div class="swap">{map_view(ctx)}</div> }.into_any(),
     };
     let sub = format!(
@@ -785,9 +883,12 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
         if topic.source.is_empty() { String::new() } else { format!(" · {}", topic.source) }
     );
     view! {
-        <div class="page">
+        <div class="page" class:focus=move || mode.get() == Mode::Learn>
             <header class="nav">
-                <a class="back" href="#/" aria-label="Все темы">{icon(I_LEFT)}<span class="back-t">"Темы"</span></a>
+                <div class="nav-start">
+                    <menu::MenuButton />
+                    <p class="nav-t"><b>{mode_name}</b><span>{topic.title.clone()}</span></p>
+                </div>
                 <nav class="seg tabs" aria-label="Режим" style=format!("--n:{n_modes}")>
                     <span class="thumb" aria-hidden="true" style=thumb></span>
                     {links}
@@ -818,6 +919,7 @@ fn map_view(ctx: Ctx) -> impl IntoView {
     let expand_all = move |_| {
         let mut s = HashSet::new();
         all_codes(&topic.trees[ctx.form.get_untracked()].tree.root, "", &mut s);
+        ctx.bulk.set(true);
         ctx.open.set(s);
     };
     let collapse = move |_| ctx.open.set(HashSet::from([String::new()]));
@@ -875,7 +977,7 @@ fn map_view(ctx: Ctx) -> impl IntoView {
         </div>
         {progress}
         <p class="hint">{hint}</p>
-        <div class="map">
+        <div class="map" class:bulk=move || ctx.bulk.get()>
             {move || {
                 let f = ctx.form.get();
                 branch(ctx, &topic.trees[f].tree.root, String::new())
@@ -893,6 +995,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
     let key2 = code.clone();
     let toggle = move |ev: leptos::ev::MouseEvent| {
         let mut opened = false;
+        ctx.bulk.set(false);
         ctx.open.update(|s| {
             if !s.remove(&key2) {
                 s.insert(key2.clone());
@@ -929,6 +1032,15 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
         let ids: Vec<String> = node.items.iter().map(sval).collect();
         Memo::new(move |_| ctx.errors.with(|e| ids.iter().filter(|i| e.contains_key(*i)).count()))
     });
+    let mut ids = Vec::new();
+    collect_ids(node, &mut ids);
+    // доля группы, которая держится в памяти; пока её не учили — полоски нет
+    let kept = Memo::new(move |_| {
+        ctx.mem.with(|m| {
+            let day = memory::today();
+            ids.iter().any(|i| m.cards.contains_key(i)).then(|| ids.iter().map(|i| m.held(i, day)).sum::<f64>() / ids.len().max(1) as f64)
+        })
+    });
     let class = format!("node {}{}", if leaf { "leaf" } else { "inner" }, if root { " root" } else { "" });
     let ncol = if pic.is_some() { "ncol has-pic" } else { "ncol" };
     let card = view! {
@@ -957,6 +1069,9 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
                 <span class="tag">{tag}</span>
                 <span class="chev">{icon(I_CHEVRON)}</span>
             </span>
+            {move || kept.get().map(|k| view! {
+                <span class="kept" title=format!("в памяти ≈ {:.0} %", k * 100.0)><i style=format!("transform: scaleX({k:.3})")></i></span>
+            })}
         </button>
     };
     let kids = move || {
@@ -1016,9 +1131,7 @@ fn kids_view(ctx: Ctx, node: &'static Node, code: &str) -> AnyView {
 
 fn terms_view(ctx: Ctx, node: &'static Node) -> AnyView {
     let topic = ctx.topic;
-    // термины идут в порядке мнемоники (Ч-С-Т-Б), остальные — следом
-    let mut ids: Vec<String> = node.key.keys().filter(|k| node.items.iter().any(|v| sval(v) == **k)).cloned().collect();
-    ids.extend(node.items.iter().map(sval).filter(|i| !node.key.contains_key(i)));
+    let ids = mnemonic_order(node);
     view! {
         <div class="kids terms">
             {ids.iter().filter_map(|id| topic.idx.get(id).map(|&i| term_view(ctx, i))).collect_view()}
@@ -1097,7 +1210,7 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
             let set = move |id: &str, knew: bool| {
                 let prev = ctx.judged.with_untracked(|j| j.get(id).copied());
                 if prev != Some(knew) {
-                    mark(ctx.errors, id, knew);
+                    ctx.mark(id, knew);
                 }
                 ctx.judged.update(|j| {
                     j.insert(id.to_string(), knew);
@@ -1321,8 +1434,23 @@ fn class_card(c: &'static Class) -> AnyView {
     .into_any()
 }
 
+/// Случайное число 0…1. В тестах браузера нет — там простой генератор.
+#[cfg(target_arch = "wasm32")]
+fn random() -> f64 {
+    js_sys::Math::random()
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn random() -> f64 {
+    use std::cell::Cell;
+    thread_local!(static SEED: Cell<u64> = const { Cell::new(42) });
+    SEED.with(|s| {
+        s.set(s.get().wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407));
+        (s.get() >> 33) as f64 / (1u64 << 31) as f64
+    })
+}
+
 fn rnd(n: usize) -> usize {
-    ((js_sys::Math::random() * n as f64) as usize).min(n.saturating_sub(1))
+    ((random() * n as f64) as usize).min(n.saturating_sub(1))
 }
 
 fn shuffle<T>(v: &mut [T]) {
@@ -1338,7 +1466,7 @@ fn pick_char(topic: &Topic, e: &HashMap<String, u32>, prev: Option<usize>) -> us
         .iter()
         .map(|&i| if Some(i) == prev && pool.len() > 1 { 0.0 } else { 1.0 + 3.0 * f64::from(*e.get(&topic.els[i].id).unwrap_or(&0)) })
         .collect();
-    let mut r = js_sys::Math::random() * w.iter().sum::<f64>();
+    let mut r = random() * w.iter().sum::<f64>();
     for (k, x) in w.iter().enumerate() {
         if r < *x {
             return pool[k];
@@ -1379,7 +1507,7 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
     let next = move || {
         let i = cur.get_untracked();
         let all = marks.with_untracked(|m| m.iter().all(|k| *k));
-        mark(ctx.errors, &topic.els[i].id, all);
+        ctx.mark(&topic.els[i].id, all);
         if all { right.update(|n| *n += 1) } else { wrong.update(|n| *n += 1) }
         opened.set(0);
         marks.set(Vec::new());
@@ -1662,7 +1790,7 @@ fn weighted_question(
         let id = &topic.els[bank[i].el].id;
         1.0 + 3.0 * f64::from(*errors.get(id).unwrap_or(&0))
     };
-    let mut position = js_sys::Math::random() * indices.iter().map(|&i| weight(i)).sum::<f64>();
+    let mut position = random() * indices.iter().map(|&i| weight(i)).sum::<f64>();
     for &i in indices {
         position -= weight(i);
         if position < 0.0 {
@@ -1750,7 +1878,13 @@ fn Quiz(ctx: Ctx) -> impl IntoView {
             }
         });
         if let Some((el, knew)) = result {
-            mark(ctx.errors, &topic.els[el].id, knew);
+            // Тест спрашивает о типе препарата, поэтому верный ответ срок самого термина не продлевает.
+            let id = &topic.els[el].id;
+            if !knew && ctx.mem.with_untracked(|m| m.cards.contains_key(id)) {
+                ctx.mark(id, false);
+            } else {
+                mark(ctx.errors, id, knew);
+            }
         }
     };
     let next = move || {
@@ -1879,6 +2013,35 @@ fn Quiz(ctx: Ctx) -> impl IntoView {
     view! { <div class="cards quiz study">{content}</div> }
 }
 
+/// Место термина в дереве и мнемоника его группы — под ответом.
+fn answer_tail(topic: &'static Topic, tv: &'static TreeView, el: &'static El) -> Option<AnyView> {
+    let p = tv.paths.get(&el.id)?;
+    let pic = topic.pic(&p.code);
+    Some(
+        view! {
+            <p class="flash-path">
+                <span class="tag">{format!("{}{}", prefix(&tv.form), p.code)}</span>
+                " "
+                {p.labels.join(" → ")}
+            </p>
+            <div class="mnemo flash-mn">
+                <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
+                {(!p.anchor.is_empty()).then(|| {
+                    view! {
+                        <p class="mn-key">
+                            {(!p.cue.is_empty()).then(|| view! { <span class="cue">{p.cue.clone()}</span> " — из " })}
+                            <b>{format!("«{}»", p.anchor)}</b>
+                        </p>
+                    }
+                })}
+                {pic.map(|(src, alt)| pic_view(src, alt))}
+                {(!p.image.is_empty()).then(|| view! { <p class="mn-img">{p.image.clone()}</p> })}
+            </div>
+        }
+        .into_any(),
+    )
+}
+
 // ---------- карточки: повторение по ошибкам ----------
 
 #[component]
@@ -1891,7 +2054,7 @@ fn Cards(ctx: Ctx) -> impl IntoView {
     let wrong = RwSignal::new(0u32);
     let answer = move |knew: bool| {
         let i = cur.get_untracked();
-        mark(ctx.errors, &topic.els[i].id, knew);
+        ctx.mark(&topic.els[i].id, knew);
         if knew { right.update(|n| *n += 1) } else { wrong.update(|n| *n += 1) }
         shown.set(false);
         cur.set(pick(topic, &ctx.errors.get_untracked(), Some(i)));
@@ -1950,9 +2113,6 @@ fn Cards(ctx: Ctx) -> impl IntoView {
             let form = tv.form.clone();
             let rev = reverse.get_untracked() && !el.def.is_empty();
             let other = el.other(&form).to_string();
-            let path = tv.paths.get(&el.id).map(|p| (format!("{}{}", prefix(&form), p.code), p.labels.join(" → ")));
-            let mn = tv.paths.get(&el.id).map(|p| (p.cue.clone(), p.anchor.clone(), p.image.clone()));
-            let pic = tv.paths.get(&el.id).and_then(|p| topic.pic(&p.code));
             view! {
                 <div class="flash-a">
                     {if rev {
@@ -1972,32 +2132,7 @@ fn Cards(ctx: Ctx) -> impl IntoView {
                         }
                         .into_any()
                     }}
-                    {path.map(|(code, labels)| {
-                        view! {
-                            <p class="flash-path">
-                                <span class="tag">{code}</span>
-                                " "
-                                {labels}
-                            </p>
-                        }
-                    })}
-                    {mn.map(|(cue, anchor, image)| {
-                        view! {
-                            <div class="mnemo flash-mn">
-                                <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
-                                {(!anchor.is_empty()).then(|| {
-                                    view! {
-                                        <p class="mn-key">
-                                            {(!cue.is_empty()).then(|| view! { <span class="cue">{cue.clone()}</span> " — из " })}
-                                            <b>{format!("«{anchor}»")}</b>
-                                        </p>
-                                    }
-                                })}
-                                {pic.clone().map(|(src, alt)| pic_view(src, alt))}
-                                {(!image.is_empty()).then(|| view! { <p class="mn-img">{image.clone()}</p> })}
-                            </div>
-                        }
-                    })}
+                    {answer_tail(topic, tv, el)}
                 </div>
             }
         })

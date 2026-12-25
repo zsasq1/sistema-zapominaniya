@@ -6,7 +6,8 @@
 Шаги:
   1. каждое дерево.json проверяется (tools/verify.py): с ошибками сайт не собирается;
   2. PDF темы пересобираются, если их нет или они старше дерева (tools/make_pdf.py);
-  3. `trunk build --release` в site/: build.rs вшивает все темы в сайт;
+  3. `cargo test` в site/: сроки повторений и задания «Учить»; с ошибками сайт не собирается;
+     `trunk build --release` в site/: build.rs вшивает все темы в сайт;
   4. результат копируется в docs/, туда же — PDF каждой темы (docs/<slug>/shpargalka.pdf, kartochki.pdf),
      картинки темы (<тема>/картинки/*.svg → docs/<slug>/pics/) и короткий адрес docs/<slug>/ → карта темы (#/<slug>).
 
@@ -97,6 +98,7 @@ def main():
         used.add(slug)
         items.append((name, folder, tree, slug, data.get("title", name)))
 
+    subprocess.run(["cargo", "test", "--quiet"], cwd=SITE, check=True)
     subprocess.run(["trunk", "build", "--release"], cwd=SITE, check=True)
     dist = os.path.join(SITE, "dist")
 
