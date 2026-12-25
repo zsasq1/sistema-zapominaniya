@@ -69,6 +69,15 @@ def term_name(element, form):
 
 # ---------- шпаргалка ----------
 
+def steps_line(element):
+    """Методика термина (поле steps) одной строкой: 1) … 2) …"""
+    steps = element.get("steps") or []
+    if not steps:
+        return ""
+    text = " ".join(f"<b>{i})</b>&nbsp;{escape(s)}." for i, s in enumerate(steps, 1))
+    return f'<div class="steps">{escape(element.get("def", ""))}<br>{text}</div>'
+
+
 def cheat_html(data, flats):
     els = {e["id"]: e for e in data["elements"]}
     parts = []
@@ -98,7 +107,7 @@ def cheat_html(data, flats):
                 body = f'<div class="rule">делим: {escape(both(n["rule"], r["rule"]) if r else n["rule"])}</div>'
             else:
                 items = "".join(f'<li><b>{escape(term_name(els[i], form))}</b>'
-                                f'{" — " + escape(els[i][OTHER[form]]) if els[i].get(OTHER[form]) else ""}</li>'
+                                f'{" — " + escape(els[i][OTHER[form]]) if els[i].get(OTHER[form]) else ""}{steps_line(els[i])}</li>'
                                 for i in n["items"])
                 img = f'<div class="img">{escape(n["image"])}</div>' if n["image"] else ""
                 body = f'{img}<ul>{items}</ul>'
@@ -127,6 +136,7 @@ td.code {{ font: 700 10pt "Courier New", monospace; color: {HEMA}; }}
 .tag {{ font: 700 8pt "Courier New", monospace; color: {HEMA}; }}
 .cnt {{ color: #888; }}
 .anc {{ color: {EOSIN}; font-weight: 700; }}
+.steps {{ margin: 0.3mm 0 1mm; color: #333; font-size: 8pt; line-height: 1.25; }}
 .rule, .img {{ color: #555; font-style: italic; }}
 ul {{ margin: 0.5mm 0 0; padding-left: 4mm; }}
 .algorithm {{ break-inside: avoid; border: 0.3mm solid #ddd; padding: 2mm 3mm; }}
@@ -257,6 +267,11 @@ def cards(data, flats, characteristics):
         # без второго языка оборот не повторяет лицевую сторону: там только определение
         out.append({"front": fit(escape(front_text), len(front_text), 19, 60), "back_title": e.get(back_form) or None,
                     "color": EOSIN, "back": back})
+        if len(e.get("steps") or []) >= 3:  # в двух шагах порядок очевиден
+            text = "".join(f"<div><b>{i}.</b> {escape(s)}</div>" for i, s in enumerate(e["steps"], 1))
+            prompt = f"<span {small}>Реактивы по порядку?</span>"
+            out.append({"front": fit(escape(front_text), len(front_text), 19, 60) + prompt, "color": EOSIN,
+                        "back": fit(f'<div style="text-align:left">{text}</div>', sum(map(len, e["steps"])) + 20 * len(e["steps"]), 11, 170)})
     for form in forms:
         if merged and form == "rus":
             continue

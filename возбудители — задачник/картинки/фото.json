@@ -1,0 +1,764 @@
+{
+ "photos": [
+  {
+   "file": "1-colonies.webp",
+   "term": "1",
+   "what": "Мелкие блестящие колонии на кровяном агаре",
+   "alt": "Множество мелких круглых блестящих светлых колоний на красном агаре, гемолиза нет",
+   "shown": "Brucella melitensis",
+   "exact": true,
+   "author": "CDC / Larry Stauffer, Oregon State Public Health Laboratory",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:BrucellaMelitensis.jpg"
+  },
+  {
+   "file": "m-goat.webp",
+   "term": "1",
+   "what": "Домашняя коза",
+   "alt": "Голова бело-рыжей домашней козы с рогами, в профиль",
+   "shown": "домашняя коза",
+   "exact": true,
+   "author": "André Karwath (Aka)",
+   "license": "CC BY-SA 2.5",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Domestic_Goat_Portrait_(aka).jpg"
+  },
+  {
+   "file": "2-gram.webp",
+   "term": "2",
+   "what": "Мелкие коккобактерии рода Brucella",
+   "alt": "Мазок по Граму: мелкие розовые и лиловатые коккобактерии, рассыпанные как песок. Вид бруцеллы в источнике не указан",
+   "shown": "Brucella spp.",
+   "exact": false,
+   "author": "CDC / Larry Stauffer, Oregon State Public Health Laboratory",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Brucella_spp.JPG"
+  },
+  {
+   "file": "m-cow.webp",
+   "term": "2",
+   "what": "Корова",
+   "alt": "Голова светлой рогатой коровы на фоне травы",
+   "shown": "корова",
+   "exact": true,
+   "author": "David Castor",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Kossa-2.jpg"
+  },
+  {
+   "file": "3-gram.webp",
+   "term": "3",
+   "what": "Мелкие розовые коккобактерии, Грам(−)",
+   "alt": "Мазок по Граму: мелкие розовые коккобактерии поодиночке и кучками на светлом фоне",
+   "shown": "Brucella suis",
+   "exact": true,
+   "author": "CDC / Dr. W.A. Clark",
+   "license": "Public domain",
+   "page": "https://phil.cdc.gov/Details.aspx?pid=19255"
+  },
+  {
+   "file": "m-pig.webp",
+   "term": "3",
+   "what": "Домашняя свинья",
+   "alt": "Розовая домашняя свинья смотрит в кадр, пятачок в земле",
+   "shown": "домашняя свинья",
+   "exact": true,
+   "author": "kallerna",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pig_farm_Vampula_6.jpg"
+  },
+  {
+   "file": "4-gram.webp",
+   "term": "4",
+   "what": "Цепочки палочек, как бамбуковая трость",
+   "alt": "Мазок по Граму: фиолетовые палочки Bacillus anthracis соединены концами в длинные цепочки",
+   "shown": "Bacillus anthracis",
+   "exact": true,
+   "author": "CDC (PHIL 2226)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Bacillus_anthracis_Gram.jpg"
+  },
+  {
+   "file": "4-eschar.webp",
+   "term": "4",
+   "what": "Сибиреязвенный карбункул: чёрный струп",
+   "alt": "Предплечье человека с кожной формой сибирской язвы: округлый чёрный струп в центре, кожа вокруг шелушится",
+   "shown": "Кожная форма сибирской язвы (Bacillus anthracis)",
+   "exact": true,
+   "author": "CDC / Dr. James H. Steele (PHIL 2033)",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=2033"
+  },
+  {
+   "file": "m-bamboo.webp",
+   "term": "4",
+   "what": "Стебли бамбука с узлами",
+   "alt": "Толстые светлые стебли бамбука, видны поперечные узлы",
+   "shown": "Bambusa chungii",
+   "exact": true,
+   "author": "Earth100",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bambusa_chungii_close_up_view_of_the_stem_in_HK.JPG"
+  },
+  {
+   "file": "5-ziehl.webp",
+   "term": "5",
+   "what": "Красные палочки, окраска по Цилю–Нильсену",
+   "alt": "Тонкие, слегка изогнутые красные палочки поодиночке и углом друг к другу на голубом фоне",
+   "shown": "Mycobacterium tuberculosis",
+   "exact": true,
+   "author": "CDC / Dr. George P. Kubica",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mycobacterium_tuberculosis_Ziehl-Neelsen_stain_02.jpg"
+  },
+  {
+   "file": "5-colonies.webp",
+   "term": "5",
+   "what": "Шероховатые бугристые колонии на среде",
+   "alt": "Крупные кремовые колонии с неровной, морщинисто-бугристой поверхностью, похожие на цветную капусту, на тёмной плотной среде",
+   "shown": "Mycobacterium tuberculosis",
+   "exact": true,
+   "author": "CDC / Dr. George P. Kubica",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:TB_Culture.jpg"
+  },
+  {
+   "file": "6-ziehl.webp",
+   "term": "6",
+   "what": "Розово-красные палочки, Циль–Нильсен",
+   "alt": "Розово-красные тонкие палочки, поодиночке и плотными скоплениями, на светлом фоне",
+   "shown": "Mycobacterium bovis, вакцинный штамм БЦЖ (BCG, Japan)",
+   "exact": true,
+   "author": "Y tambe",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Mycobacterium_bovis_BCG_ZN.jpg"
+  },
+  {
+   "file": "8-colonies.webp",
+   "term": "8",
+   "what": "Колонии «капельки ртути» на угольном агаре",
+   "alt": "Мелкие выпуклые серебристые колонии, похожие на капли ртути, на чёрном угольном агаре",
+   "shown": "Bordetella pertussis",
+   "exact": true,
+   "author": "Nathan Reading",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bordetella_pertussis_on_Charcoal_Agar_supplemented_with_Cephalexin_-_Detail.jpg"
+  },
+  {
+   "file": "9-methylene.webp",
+   "term": "9",
+   "what": "Палочки под углом, утолщения на концах",
+   "alt": "Тёмно-синие тонкие палочки с утолщёнными тёмными концами лежат под углом друг к другу, буквами V и L; метиленовый синий",
+   "shown": "Corynebacterium diphtheriae",
+   "exact": true,
+   "author": "CDC",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Corynebacterium_diphtheriae_Gram_stain.jpg"
+  },
+  {
+   "file": "9-tellurite.webp",
+   "term": "9",
+   "what": "Тёмные колонии на теллуритовой среде",
+   "alt": "Круглые тёмно-коричневые колонии с более тёмным центром на оранжевой цистин-теллуритовой среде, вид вблизи",
+   "shown": "Corynebacterium diphtheriae, биовар intermedius",
+   "exact": true,
+   "author": "CDC",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=17972"
+  },
+  {
+   "file": "10-gram.webp",
+   "term": "10",
+   "what": "Кокки гроздьями, окраска по Граму",
+   "alt": "Фиолетовые шаровидные клетки, собранные в неправильные скопления, похожие на гроздья винограда, на светлом фоне",
+   "shown": "Staphylococcus aureus",
+   "exact": true,
+   "author": "Dr. Sahay",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:S._aureus.jpg"
+  },
+  {
+   "file": "10-colonies.webp",
+   "term": "10",
+   "what": "Жёлтые колонии на маннит-солевом агаре",
+   "alt": "Круглые жёлтые колонии с жёлтой зоной вокруг на розовом агаре; вверху одна мелкая бледная колония другого стафилококка",
+   "shown": "Staphylococcus aureus (жёлтые колонии) вместе со Staphylococcus epidermidis (бледная колония)",
+   "exact": true,
+   "author": "HansN.",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Mannitol_salt_agar.jpg"
+  },
+  {
+   "file": "11-colonies.webp",
+   "term": "11",
+   "what": "Серовато-белые колонии на кровяном агаре",
+   "alt": "Гладкие выпуклые серовато-белые колонии с ровным краем на тёмно-красном кровяном агаре в чашке Петри",
+   "shown": "Staphylococcus haemolyticus",
+   "exact": true,
+   "author": "Ajay Kumar Chaurasiya",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Staphylococcus_haemolyticus_on_Blood_Agar.jpg"
+  },
+  {
+   "file": "11-gram.webp",
+   "term": "11",
+   "what": "Кокки гроздьями, окраска по Граму",
+   "alt": "Тёмно-фиолетовые шаровидные клетки небольшими гроздьями и парами на сером фоне",
+   "shown": "Staphylococcus haemolyticus",
+   "exact": true,
+   "author": "Ajay Kumar Chaurasiya",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Staphylococcus_haemolyticus_in_Gram_staining.jpg"
+  },
+  {
+   "file": "12-gram.webp",
+   "term": "12",
+   "what": "Палочки, раздутые спорой ближе к концу",
+   "alt": "Мазок по Граму: сине-фиолетовые палочки Clostridium botulinum, ближе к одному концу вздутие со светло-розовой спорой",
+   "shown": "Clostridium botulinum, тип A",
+   "exact": true,
+   "author": "CDC / Dr. George Lombard (PHIL 2131)",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=2131"
+  },
+  {
+   "file": "12-colonies.webp",
+   "term": "12",
+   "what": "Колонии на желточном агаре, блестящая кайма",
+   "alt": "Светлые колонии Clostridium botulinum с неровной серединой и блестящей каймой на желточном агаре, 72 часа роста",
+   "shown": "Clostridium botulinum",
+   "exact": true,
+   "author": "CDC / Larry Stauffer, Oregon State Public Health Laboratory (PHIL 1930)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:C._botulinum_AEY_lipase.jpg"
+  },
+  {
+   "file": "m-mushrooms.webp",
+   "term": "12",
+   "what": "Маринованные грибы в стеклянных банках",
+   "alt": "Большие стеклянные банки с маринованными грибами стоят на столе",
+   "shown": "маринованные грибы",
+   "exact": true,
+   "author": "michael clarke stuff",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Samara_Market_06_Pickled_mushrooms_(4136122721).jpg"
+  },
+  {
+   "file": "13-spores.webp",
+   "term": "13",
+   "what": "Споры на концах, как барабанные палочки",
+   "alt": "Окрашенный мазок Clostridium tetani: тёмные тонкие палочки с круглыми красноватыми спорами на концах",
+   "shown": "Clostridium tetani",
+   "exact": true,
+   "author": "CDC (PHIL 6372)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Clostridium_tetani.jpg"
+  },
+  {
+   "file": "13-gram.webp",
+   "term": "13",
+   "what": "Мазок по Граму: круглая спора на конце",
+   "alt": "Мазок по Граму: тонкие фиолетовые палочки Clostridium tetani, у некоторых на конце круглая спора, как головка",
+   "shown": "Clostridium tetani",
+   "exact": true,
+   "author": "CDC / Dr. Holdeman (PHIL 12056)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:12056_lores.jpg"
+  },
+  {
+   "file": "m-drumstick.webp",
+   "term": "13",
+   "what": "Барабанные палочки с круглыми головками",
+   "alt": "Четыре деревянные барабанные палочки с круглыми головками на столе",
+   "shown": "барабанные палочки",
+   "exact": true,
+   "author": "yoppy",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cabeza_baquetas.jpg"
+  },
+  {
+   "file": "14-gram.webp",
+   "term": "14",
+   "what": "Короткие толстые палочки, «кирпичики»",
+   "alt": "Мазок по Граму: короткие толстые тёмно-фиолетовые палочки Clostridium perfringens, лежат по одной и кучками",
+   "shown": "Clostridium perfringens, тип A",
+   "exact": true,
+   "author": "CDC / Dr. Holdeman (PHIL 12053)",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=12053"
+  },
+  {
+   "file": "14-nagler.webp",
+   "term": "14",
+   "what": "Желточный агар: справа помутнение",
+   "alt": "Чашка с желточным агаром и Clostridium perfringens: слева с антитоксином среда прозрачна, справа без него помутнела",
+   "shown": "Clostridium perfringens, реакция Наглера",
+   "exact": true,
+   "author": "CDC / Dr. Stuart E. Starr (PHIL 3873)",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=3873"
+  },
+  {
+   "file": "15-colonies.webp",
+   "term": "15",
+   "what": "Колонии с неровными, лучистыми краями",
+   "alt": "Светлые колонии Clostridium septicum с неровными лучистыми краями на красной плотной среде, увеличение 2",
+   "shown": "Clostridium septicum",
+   "exact": true,
+   "author": "CDC (PHIL 10620)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Clostridium_septicum.tif"
+  },
+  {
+   "file": "17-gram.webp",
+   "term": "17",
+   "what": "Фиолетовые палочки, сцепленные в цепочки",
+   "alt": "Мазок по Граму: фиолетовые палочки Clostridium novyi, соединённые концами в длинные изогнутые цепочки",
+   "shown": "Clostridium novyi, тип B",
+   "exact": true,
+   "author": "CDC / Dr. Holdeman (PHIL 12054)",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=12054"
+  },
+  {
+   "file": "19-emb.webp",
+   "term": "19",
+   "what": "Зелёный металлический блеск, среда EMB",
+   "alt": "Колонии кишечной палочки с зелёным металлическим блеском на тёмном агаре с эозином и метиленовым синим",
+   "shown": "Escherichia coli",
+   "exact": true,
+   "author": "Gene Drendel",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Escherichia_coli_EMB.jpg"
+  },
+  {
+   "file": "19-gram.webp",
+   "term": "19",
+   "what": "Грам(−) розовые палочки",
+   "alt": "Мазок по Граму: множество коротких розовых палочек на светлом фоне",
+   "shown": "Escherichia coli",
+   "exact": true,
+   "author": "Dr Graham Beards",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Escherichia_coli_Gram_Stain.jpg"
+  },
+  {
+   "file": "20-flagella.webp",
+   "term": "20",
+   "what": "Жгутики вокруг клеток, люминесценция",
+   "alt": "Светящиеся палочки с длинными извитыми жгутиками со всех сторон на тёмно-зелёном фоне",
+   "shown": "Salmonella Typhi (Salmonella enterica subsp. enterica)",
+   "exact": true,
+   "author": "CDC / Berenice M. Thomason",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=28224"
+  },
+  {
+   "file": "21-pigment.webp",
+   "term": "21",
+   "what": "Сине-зелёные колонии на цетримидном агаре",
+   "alt": "Крупные сине-зелёные колонии с неровными краями на тёмном агаре",
+   "shown": "Pseudomonas aeruginosa",
+   "exact": true,
+   "author": "HansN.",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pseudomonas_aeruginosa_on_cetrimide_agar.jpg"
+  },
+  {
+   "file": "21-gram.webp",
+   "term": "21",
+   "what": "Розовые палочки, Грам(−)",
+   "alt": "Мазок по Граму: множество мелких прямых розово-красных палочек на светлом фоне",
+   "shown": "Pseudomonas aeruginosa",
+   "exact": true,
+   "author": "Y tambe",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pseudomonas_aeruginosa_Gram.jpg"
+  },
+  {
+   "file": "22-swarm.webp",
+   "term": "22",
+   "what": "Роение: сплошная плёнка на кровяном агаре",
+   "alt": "Чашка с красным кровяным агаром, от центра расползлась серая плёнка с ровным краем",
+   "shown": "Proteus vulgaris",
+   "exact": true,
+   "author": "Denisa Beranová",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Proteus_vulgaris,_blood_agar,_swarming_growth.png"
+  },
+  {
+   "file": "22-waves.webp",
+   "term": "22",
+   "what": "Волны роста на кровяном агаре",
+   "alt": "Рябь и волны ползущего роста на поверхности тёмного кровяного агара",
+   "shown": "Proteus vulgaris",
+   "exact": true,
+   "author": "Pavel Dušek",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Proteus_vulgaris-blood_agar.jpg"
+  },
+  {
+   "file": "23-swarm.webp",
+   "term": "23",
+   "what": "Роение: кольца на кровяном агаре",
+   "alt": "Чашка на просвет: несколько концентрических колец роста вокруг точки посева в центре",
+   "shown": "Proteus mirabilis",
+   "exact": true,
+   "author": "HansN.",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Proteus_mirabilis_on_blood_agar.jpg"
+  },
+  {
+   "file": "23-rings.webp",
+   "term": "23",
+   "what": "Роение: колония кольцами на агаре",
+   "alt": "Светлая чашка: колония из центра разрослась кольцами с бахромчатым краем",
+   "shown": "Proteus mirabilis",
+   "exact": true,
+   "author": "Brudersohn",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:ProtmirKol.jpg"
+  },
+  {
+   "file": "24-colonies.webp",
+   "term": "24",
+   "what": "Мелкие колонии на кровяном агаре",
+   "alt": "Мелкие круглые блестящие колонии вдоль штрихов посева на ярко-красном кровяном агаре, без роения",
+   "shown": "Providencia rettgeri",
+   "exact": true,
+   "author": "CDC / Amanda Moore, Todd Parker, Audra Marsh; фото Pete Seidel",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=12456"
+  },
+  {
+   "file": "24-plate.webp",
+   "term": "24",
+   "what": "Рост штрихами, кровяной агар (вся чашка)",
+   "alt": "Чашка с ярко-красным кровяным агаром: рост по штрихам посева, без колец и сплошной плёнки",
+   "shown": "Providencia rettgeri",
+   "exact": true,
+   "author": "CDC / Amanda Moore, Todd Parker, Audra Marsh; фото Pete Seidel",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=12455"
+  },
+  {
+   "file": "25-colonies.webp",
+   "term": "25",
+   "what": "Круглые серые колонии, кровяной агар",
+   "alt": "Крупно: круглые выпуклые серовато-белые колонии с бликами на тёмно-красном кровяном агаре",
+   "shown": "Providencia alcalifaciens",
+   "exact": true,
+   "author": "CDC / Dr. Theo Hawkins",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=6686"
+  },
+  {
+   "file": "25-hektoen.webp",
+   "term": "25",
+   "what": "Сине-зелёные колонии, агар Гектоен",
+   "alt": "Отдельные круглые голубовато-зелёные колонии на синем агаре Гектоен",
+   "shown": "Providencia alcalifaciens",
+   "exact": true,
+   "author": "CDC / Dr. Theo Hawkins",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=6685"
+  },
+  {
+   "file": "26-inclusions.webp",
+   "term": "26",
+   "what": "Тёмные включения внутри клеток McCoy",
+   "alt": "Три крупных красно-коричневых включения внутри клеток культуры McCoy на жёлтом фоне, рядом клетки без включений",
+   "shown": "Chlamydia trachomatis",
+   "exact": true,
+   "author": "CDC / Dr. E. Arum; Dr. N. Jacobs",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Chlamydia_trachomatis.tif"
+  },
+  {
+   "file": "27-colonies.webp",
+   "term": "27",
+   "what": "Колонии «яичница-глазунья» на агаре",
+   "alt": "Три круглые колонии: плотный тёмно-синий центр и бледно-сиреневый край, похожи на яичницу-глазунью",
+   "shown": "Mycoplasma hominis",
+   "exact": false,
+   "author": "CDC / Dr. E. Arum; Dr. N. Jacobs",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=11024"
+  },
+  {
+   "file": "m-egg.webp",
+   "term": "27",
+   "what": "Яичница-глазунья",
+   "alt": "Глазунья из двух яиц на сковороде, вид сверху: жёлтые желтки в белке",
+   "shown": "яичница-глазунья",
+   "exact": true,
+   "author": "Famartin",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2022-04-08_19_18_45_Two_sunny-side_up_eggs_on_a_skillet_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg"
+  },
+  {
+   "file": "28-gram.webp",
+   "term": "28",
+   "what": "Диплококки внутри лейкоцита",
+   "alt": "Мазок по Граму: пары розовых бобовидных кокков внутри лейкоцита вокруг его ядра",
+   "shown": "Neisseria gonorrhoeae",
+   "exact": true,
+   "author": "Dr Graham Beards",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Neisseria_gonorrhoeae_diplococci_inside_a_neutrophil.jpg"
+  },
+  {
+   "file": "28-colonies.webp",
+   "term": "28",
+   "what": "Колонии, почерневшие в пробе на оксидазу",
+   "alt": "Чашка с красно-коричневой средой Тайера — Мартина, на ней мелкие тёмные колонии: проба на оксидазу положительная",
+   "shown": "Neisseria gonorrhoeae",
+   "exact": true,
+   "author": "CDC / John Martin",
+   "license": "Public domain",
+   "page": "https://phil.cdc.gov/Details.aspx?pid=5180"
+  },
+  {
+   "file": "m-coffee.webp",
+   "term": "28",
+   "what": "Кофейные зёрна с бороздкой",
+   "alt": "Обжаренные кофейные зёрна крупно, посередине каждого видна бороздка",
+   "shown": "обжаренные кофейные зёрна",
+   "exact": true,
+   "author": "Olgierd Rudak",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee_beans_(2026-12-01).jpg"
+  },
+  {
+   "file": "29-gram.webp",
+   "term": "29",
+   "what": "Диплококки вне клеток, Грам(−)",
+   "alt": "Мазок по Граму: тёмно-розовые кокки парами и небольшими группами на бледно-розовом фоне, лейкоцитов нет",
+   "shown": "Neisseria meningitidis",
+   "exact": true,
+   "author": "CDC / Dr. Brodsky",
+   "license": "Public domain",
+   "page": "https://phil.cdc.gov/Details.aspx?pid=6423"
+  },
+  {
+   "file": "29-colonies.webp",
+   "term": "29",
+   "what": "Мелкие блестящие колонии на агаре",
+   "alt": "Чашка с коричневым агаром: мелкие гладкие блестящие колонии вдоль штрихов посева",
+   "shown": "Neisseria meningitidis",
+   "exact": true,
+   "author": "Vera Bondarchuk",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D0%BD%D0%B8%D0%BD%D0%B3%D0%BE%D0%BA%D0%BE%D0%BA%D0%BA.jpg"
+  },
+  {
+   "file": "30-gram.webp",
+   "term": "30",
+   "what": "Кокки цепочками, окраска по Граму",
+   "alt": "Сине-фиолетовые шаровидные клетки, выстроенные в короткие и длинные изогнутые цепочки на белом фоне",
+   "shown": "Streptococcus pyogenes",
+   "exact": true,
+   "author": "Gary E. Kaiser, Ph.D.",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_of_Streptococcus_pyogenes.jpg"
+  },
+  {
+   "file": "30-hemolysis.webp",
+   "term": "30",
+   "what": "β-гемолиз: светлые зоны на кровяном агаре",
+   "alt": "Мелкие серые колонии на красном кровяном агаре, вокруг них широкие светлые прозрачные зоны полного гемолиза",
+   "shown": "Streptococcus pyogenes (группа A по Лэнсфилд)",
+   "exact": true,
+   "author": "Nathan Reading",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Streptococcus_pyogenes_(Lancefield_Group_A)_on_Columbia_Horse_Blood_Agar_-_Detail_-_(1).jpg"
+  },
+  {
+   "file": "31-gram.webp",
+   "term": "31",
+   "what": "Вытянутые диплококки, окраска по Граму",
+   "alt": "Фиолетовые овальные и вытянутые клетки, многие лежат парами, концами друг к другу, на светлом фоне",
+   "shown": "Streptococcus pneumoniae",
+   "exact": true,
+   "author": "CDC / Arnold Kaufman",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_of_Streptococcus_pneumoniae.jpg"
+  },
+  {
+   "file": "31-optochin.webp",
+   "term": "31",
+   "what": "Зеленоватый рост, зона вокруг оптохина",
+   "alt": "Зеленовато-бурый рост на красном кровяном агаре; вокруг белого диска с оптохином чистая зона без роста",
+   "shown": "Streptococcus pneumoniae",
+   "exact": true,
+   "author": "Gsbhalla",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:S._pneumoniae.jpg"
+  },
+  {
+   "file": "32-streak.webp",
+   "term": "32",
+   "what": "Слизистый рост по штриху, агар МакКонки",
+   "alt": "Толстые блестящие розовые тяжи слизистого роста на малиновом агаре МакКонки",
+   "shown": "Klebsiella pneumoniae",
+   "exact": true,
+   "author": "Ajay Kumar Chaurasiya",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Klebsiella_pneumoniae_mucoid_colony_on_Macconkey_medium.jpg"
+  },
+  {
+   "file": "32-colonies.webp",
+   "term": "32",
+   "what": "Выпуклые розовые колонии, агар МакКонки",
+   "alt": "Крупно: выпуклые блестящие розовые колонии, местами сливаются, на тёмном фоне агара МакКонки",
+   "shown": "Klebsiella pneumoniae",
+   "exact": true,
+   "author": "CDC / Dr. Theo Hawkins",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=6689"
+  },
+  {
+   "file": "g-endo.webp",
+   "what": "МакКонки: лактоза(+) розовые, (−) бесцветные",
+   "alt": "Чашка МакКонки: слева розовые лактозоположительные колонии, справа бесцветные лактозоотрицательные",
+   "shown": "лактозоположительные и лактозоотрицательные бактерии, виды не указаны",
+   "exact": true,
+   "author": "Medimicro",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:MacConkey_agar_with_LF_and_LF_colonies.jpg"
+  },
+  {
+   "file": "g-gramneg.webp",
+   "what": "Грам(−) палочки: розовые (E. coli)",
+   "alt": "Мазок по Граму: густые скопления коротких розовых палочек",
+   "shown": "Escherichia coli",
+   "exact": true,
+   "author": "Dr Graham Beards",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Escherichia_coli_Gram_Stain.jpg"
+  },
+  {
+   "file": "g-gram-mixed.webp",
+   "what": "Фиолетовые Грам(+) кокки, розовые Грам(−)",
+   "alt": "Мазок по Граму: фиолетовые грозди стафилококка рядом с розовыми палочками кишечной палочки",
+   "shown": "Staphylococcus aureus + Escherichia coli",
+   "exact": true,
+   "author": "Y tambe",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_01.jpg"
+  }
+ ],
+ "groups": {
+  "root": [
+   {
+    "file": "10-gram.webp",
+    "label": "(+) фиолетовые"
+   },
+   {
+    "file": "g-gramneg.webp",
+    "label": "(−) розовые"
+   },
+   {
+    "file": "5-ziehl.webp",
+    "label": "особые: другие окраски"
+   }
+  ],
+  "1": [
+   {
+    "file": "13-spores.webp",
+    "label": "да, есть споры"
+   },
+   {
+    "file": "30-gram.webp",
+    "label": "нет спор"
+   }
+  ],
+  "1.1": [
+   {
+    "file": "12-gram.webp",
+    "label": "на «-um»: botulinum"
+   },
+   {
+    "file": "4-gram.webp",
+    "label": "не на «-um»: anthracis"
+   }
+  ],
+  "2": [
+   {
+    "file": "g-endo.webp",
+    "label": "да: кишечные"
+   },
+   {
+    "file": "28-gram.webp",
+    "label": "нет: прочие"
+   }
+  ],
+  "2.1": [
+   {
+    "file": "23-swarm.webp",
+    "label": "на «P»: роятся"
+   },
+   {
+    "file": "19-emb.webp",
+    "label": "не на «P»"
+   }
+  ],
+  "2.2": [
+   {
+    "file": "8-colonies.webp",
+    "label": "на «B»"
+   },
+   {
+    "file": "21-pigment.webp",
+    "label": "не на «B»"
+   }
+  ],
+  "2.2.1": [
+   {
+    "file": "m-goat.webp",
+    "label": "Б — козы"
+   },
+   {
+    "file": "m-cow.webp",
+    "label": "Б — коровы"
+   },
+   {
+    "file": "m-pig.webp",
+    "label": "Б — свиньи"
+   },
+   {
+    "file": "8-colonies.webp",
+    "label": "Бордетелла"
+   }
+  ]
+ }
+}

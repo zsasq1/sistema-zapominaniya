@@ -29,6 +29,8 @@ pub enum Kind {
     Recall,
     /// описание → написать название
     Type,
+    /// собрать методику: шаги по порядку
+    Steps,
     /// назвать всю группу
     Group,
 }
@@ -87,6 +89,11 @@ fn def_works(topic: &Topic, form: &str, i: usize) -> bool {
         && !topic.els.iter().enumerate().any(|(j, o)| j != i && o.def == el.def)
 }
 
+/// Методику из двух шагов собирать незачем: порядок в ней очевиден.
+fn steps_work(el: &El) -> bool {
+    el.steps.len() >= 3
+}
+
 fn cue_of(tv: &TreeView, el: &El) -> String {
     tv.paths.get(&el.id).map(|p| p.cue.clone()).unwrap_or_default()
 }
@@ -103,6 +110,9 @@ fn pick_kind(topic: &Topic, tv: &TreeView, leaf: &Leaf, i: usize, card: Option<&
     let def = def_works(topic, &tv.form, i);
     let (s, reps) = card.map_or((0.0, 0), |c| (c.s, c.reps));
     let odd = reps % 2 == 1;
+    if steps_work(&topic.els[i]) && reps % 3 == 2 {
+        return Kind::Steps;
+    }
     if s < FIRM {
         // первые шаги: дерево и мнемоника
         match rnd(3) {
@@ -143,7 +153,7 @@ fn first_kind(topic: &Topic, tv: &TreeView, leaf: &Leaf, i: usize, n: usize) -> 
 
 fn easier(topic: &Topic, tv: &TreeView, leaf: &Leaf, i: usize, failed: Kind) -> Kind {
     match failed {
-        Kind::Walk => Kind::Walk,
+        Kind::Walk | Kind::Steps => failed,
         Kind::Cue => Kind::Member,
         _ if cue_works(topic, tv, leaf, i) => Kind::Cue,
         _ => Kind::Member,
@@ -201,6 +211,10 @@ fn review_steps(topic: &Topic, tv: &TreeView, lv: &[Leaf], mem: &Memory, ids: &[
         // Пора повторить почти всю группу, и она уже не новая: назвать её целиком быстрее, чем по одному.
         let firm = here.iter().all(|&i| mem.cards.get(&topic.els[i].id).is_some_and(|c| c.s >= FIRM));
         if here.len() >= 3 && firm {
+            // Назвать группу мало: у двух методов из неё ещё и собрать порядок шагов.
+            let mut methods: Vec<usize> = here.iter().copied().filter(|&i| steps_work(&topic.els[i])).collect();
+            shuffle(&mut methods);
+            steps.extend(methods.into_iter().take(2).map(|i| Step { kind: Kind::Steps, leaf: l, els: vec![i], retry: 0 }));
             steps.push(Step { kind: Kind::Group, leaf: l, els: here, retry: 0 });
         } else {
             steps.extend(here.into_iter().map(|i| {
@@ -221,6 +235,8 @@ pub fn plan(topic: &'static Topic, form: usize, mem: &Memory, day: i64) -> Vec<S
     due.sort_by(|&a, &b| mem.recall(&topic.els[a].id, day).total_cmp(&mem.recall(&topic.els[b].id, day)));
     due.truncate(MAX_REVIEWS);
     let new_groups = match due.len() {
+        // у методик вдвое больше заданий: к каждому термину ещё порядок шагов
+        0 if topic.els.iter().any(steps_work) => 1,
         0 => 2,
         1..=9 => 1,
         _ => 0,
@@ -234,12 +250,13 @@ pub fn plan(topic: &'static Topic, form: usize, mem: &Memory, day: i64) -> Vec<S
         out.push(Step { kind: Kind::Intro, leaf: l, els: leaf.els.clone(), retry: 0 });
         let mut terms = fresh(leaf);
         shuffle(&mut terms);
-        for (n, i) in terms.into_iter().enumerate() {
+        for (n, &i) in terms.iter().enumerate() {
             out.push(Step { kind: first_kind(topic, tv, leaf, i, n), leaf: l, els: vec![i], retry: 0 });
             if n % 2 == 1 {
                 out.extend(reviews.next());
             }
         }
+        out.extend(terms.iter().filter(|&&i| steps_work(&topic.els[i])).map(|&i| Step { kind: Kind::Steps, leaf: l, els: vec![i], retry: 0 }));
         // Вся группа — ближе к концу, когда мнемоника уже успела остыть.
         finals.push(Step { kind: Kind::Group, leaf: l, els: leaf.els.clone(), retry: 0 });
     }
@@ -382,13 +399,10 @@ fn days_word(n: i64) -> String {
 
 /// Клавиши занятия нажимают кнопки с пометкой data-k: цифры — варианты, Enter и пробел — главная кнопка.
 fn press_keys(ev: &web_sys::KeyboardEvent) {
-    if ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+    if crate::keys_busy(ev) {
         return;
     }
     let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return };
-    if doc.query_selector("dialog[open]").ok().flatten().is_some() {
-        return;
-    }
     let tag = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()).map(|e| e.tag_name()).unwrap_or_default();
     let key = ev.key();
     let k = match key.as_str() {
@@ -496,6 +510,7 @@ pub fn Learn(ctx: Ctx) -> impl IntoView {
                 Kind::Cue | Kind::Def | Kind::Member => choice_view(ctx, tv, leaf, step.els[0], step.kind, done),
                 Kind::Recall => recall_view(ctx, tv, step.els[0], done),
                 Kind::Type => type_view(ctx, tv, step.els[0], done),
+                Kind::Steps => steps_task(ctx, tv, step.els[0], done),
                 Kind::Group => group_view(ctx, tv, leaf, step.els.clone(), done),
             };
             view! {
@@ -610,7 +625,6 @@ fn trail(path: &[String]) -> AnyView {
 fn intro_view(ctx: Ctx, tv: &'static TreeView, leaf: Leaf, done: Done) -> AnyView {
     let topic = ctx.topic;
     let node = leaf.node;
-    let pic = topic.pic(&leaf.code);
     let cls = node.cls.as_ref().and_then(|k| topic.classes.get(k));
     let title = leaf.path.last().cloned().unwrap_or_else(|| "Все термины".into());
     let terms = leaf
@@ -627,6 +641,8 @@ fn intro_view(ctx: Ctx, tv: &'static TreeView, leaf: Leaf, done: Done) -> AnyVie
                         <b>{el.display_name(&tv.form).to_string()}</b>
                         {(!other.is_empty()).then(|| view! { <span class="tother">{other}</span> })}
                         {(!el.def.is_empty()).then(|| view! { <span class="intro-def">{el.def.clone()}</span> })}
+                        {steps_view(el)}
+                        {term_shots(topic, &el.id)}
                     </div>
                 </li>
             }
@@ -642,7 +658,6 @@ fn intro_view(ctx: Ctx, tv: &'static TreeView, leaf: Leaf, done: Done) -> AnyVie
                 <div class="mnemo flash-mn">
                     <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
                     {node.anchor.clone().map(|a| view! { <p class="mn-key"><b>{a}</b></p> })}
-                    {pic.map(|(src, alt)| pic_view(src, alt))}
                     {node.image.clone().map(|t| view! { <p class="mn-img">{t}</p> })}
                 </div>
             })}
@@ -888,6 +903,73 @@ fn type_view(ctx: Ctx, tv: &'static TreeView, i: usize, done: Done) -> AnyView {
     .into_any()
 }
 
+/// «Соберите методику»: шаги перемешаны, нажимать нужно по порядку. Ошибочный шаг краснеет, пока не найден верный.
+fn steps_task(ctx: Ctx, tv: &'static TreeView, i: usize, done: Done) -> AnyView {
+    let topic = ctx.topic;
+    let el = &topic.els[i];
+    let len = el.steps.len();
+    let mut mixed: Vec<usize> = (0..len).collect();
+    while mixed.windows(2).all(|w| w[0] < w[1]) {
+        shuffle(&mut mixed);
+    }
+    let placed = RwSignal::new(0usize);
+    let wrong = RwSignal::new(None::<usize>);
+    let slips = RwSignal::new(0u32);
+    let choose = move |s: usize| {
+        if s < placed.get_untracked() {
+            return;
+        }
+        if s == placed.get_untracked() {
+            placed.update(|p| *p += 1);
+            wrong.set(None);
+        } else if wrong.get_untracked() != Some(s) {
+            slips.update(|n| *n += 1);
+            wrong.set(Some(s));
+        }
+    };
+    let buttons = mixed
+        .into_iter()
+        .map(|s| {
+            view! {
+                <button
+                    class="opt"
+                    class:right=move || s < placed.get()
+                    class:wrong=move || wrong.get() == Some(s)
+                    disabled=move || s < placed.get()
+                    on:click=move |_| choose(s)
+                >
+                    <span class="opt-n">{move || if s < placed.get() { (s + 1).to_string() } else { "·".into() }}</span>
+                    <span>{el.steps[s].clone()}</span>
+                    {move || (wrong.get() == Some(s)).then(|| icon(I_X))}
+                </button>
+            }
+        })
+        .collect_view();
+    view! {
+        <div class="flash">
+            {face("Нажимайте шаги по порядку", el.display_name(&tv.form).to_string())}
+            <p class="flash-other tight" aria-live="polite">
+                {move || if wrong.get().is_some() { "Не этот. Что делают раньше?".to_string() } else if placed.get() < len { format!("Шаг {} из {len}", placed.get() + 1) } else { "Методика собрана".into() }}
+            </p>
+            // собранная методика ниже показана по порядку, перемешанный список больше не нужен
+            <div class="opts cascade" style=move || if placed.get() == len { "display: none" } else { "" }>{buttons}</div>
+            {move || (placed.get() == len).then(|| {
+                let (ok, msg, grade) = match slips.get_untracked() {
+                    0 => (true, "Верно, без ошибок", Grade::Good),
+                    1 => (true, "Верно, но с одной ошибкой", Grade::Hard),
+                    _ => (false, "Порядок пока путается: термин вернётся", Grade::Again),
+                };
+                view! {
+                    {verdict(ok, msg)}
+                    {facts(topic, tv, i)}
+                    {go_button("Дальше", move || done.run(vec![(i, grade)]))}
+                }
+            })}
+        </div>
+    }
+    .into_any()
+}
+
 fn group_view(ctx: Ctx, tv: &'static TreeView, leaf: Leaf, els: Vec<usize>, done: Done) -> AnyView {
     let topic = ctx.topic;
     let shown = RwSignal::new(false);
@@ -1054,6 +1136,32 @@ mod tests {
                 assert_eq!(steps.iter().filter(|s| s.leaf == l && s.kind == Kind::Walk).count(), 1);
             }
         }
+    }
+
+    #[test]
+    fn methods_are_practised_step_by_step() {
+        let t = topics().iter().find(|t| t.slug == "okraski").unwrap();
+        assert!(t.els.iter().all(|e| !e.steps.is_empty()));
+        let mut mem = Memory::default();
+        let mut asked = HashMap::<usize, usize>::new();
+        for day in 0..90 {
+            let steps = plan(t, 0, &mem, day);
+            assert!(steps.len() <= 20, "занятие слишком длинное: {}", steps.len());
+            for s in steps {
+                if s.kind == Kind::Steps {
+                    assert!(steps_work(&t.els[s.els[0]]));
+                    *asked.entry(s.els[0]).or_default() += 1;
+                }
+                if s.kind != Kind::Intro {
+                    s.els.iter().for_each(|&i| mem.review(&t.els[i].id, Grade::Good, day));
+                }
+            }
+        }
+        for (i, el) in t.els.iter().enumerate().filter(|(_, e)| steps_work(e)) {
+            assert!(asked.get(&i).is_some_and(|n| *n >= 1), "порядок шагов не спросили: {}", el.short);
+        }
+        let total: usize = asked.values().sum();
+        assert!(total >= 2 * asked.len(), "порядок шагов почти не повторяется: {total}");
     }
 
     #[test]

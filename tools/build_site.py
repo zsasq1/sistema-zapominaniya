@@ -9,12 +9,13 @@
   3. `cargo test` в site/: сроки повторений и задания «Учить»; с ошибками сайт не собирается;
      `trunk build --release` в site/: build.rs вшивает все темы в сайт;
   4. результат копируется в docs/, туда же — PDF каждой темы (docs/<slug>/shpargalka.pdf, kartochki.pdf),
-     картинки темы (<тема>/картинки/*.svg → docs/<slug>/pics/) и короткий адрес docs/<slug>/ → карта темы (#/<slug>).
+     фотографии темы (<тема>/картинки/фото/ → docs/<slug>/pics/) и короткий адрес docs/<slug>/ → карта темы (#/<slug>).
 
 Тема с "site": false в дерево.json (например, контрольный пример) на сайт не попадает.
 
-Картинки: <тема>/картинки/<код группы>.svg (root.svg — для «Все термины»), рядом <код>.txt — подпись
-для незрячих. Сайт показывает картинку в блоке «Как запомнить» этой группы и в карточках её терминов.
+Картинки — только настоящие фотографии с открытой лицензией. Описание: <тема>/картинки/фото.json, файлы:
+<тема>/картинки/фото/*.webp (800×600). Формат фото.json — в ПРАВИЛА.md. Если описание и файлы не сходятся,
+лицензия закрытая или нет автора и источника, сайт не собирается.
 Папка docs/ собирается заново при каждом запуске — руками её не правьте.
 
 Один раз на компьютере:
@@ -68,6 +69,49 @@ def ensure_pdfs(folder, tree):
     return pdfs
 
 
+OPEN_LICENSES = re.compile(r"^(Public domain|CC0|CC BY(-SA)?( \d\.\d)?( [a-z]{2})?)$")
+
+
+def photo_files(folder, data):
+    """Файлы из картинки/фото.json; любое расхождение с папкой останавливает сборку."""
+    pics = os.path.join(folder, "картинки")
+    index, store = os.path.join(pics, "фото.json"), os.path.join(pics, "фото")
+    if not os.path.isfile(index):
+        return []
+    info = M.load(index)
+    ids = {str(e["id"]) for e in data["elements"]}
+    codes = {"root"}
+
+    def walk(node, code):
+        for i, child in enumerate(node.get("children", []), 1):
+            c = f"{code}.{i}" if code else str(i)
+            codes.add(c)
+            walk(child, c)
+
+    for tree in data["trees"].values():
+        walk(tree["root"], "")
+    names, bad = [p["file"] for p in info["photos"]], []
+    on_disk = {f for f in os.listdir(store) if not f.startswith(".")}
+    bad += [f"{n}: описан дважды" for n in sorted({n for n in names if names.count(n) > 1})]
+    bad += [f"{n}: нет файла" for n in names if n not in on_disk]
+    bad += [f"{n}: файл не описан в фото.json" for n in sorted(on_disk - set(names))]
+    for p in info["photos"]:
+        bad += [f"{p['file']}: пустое поле {k}" for k in ("what", "alt", "shown", "author", "license", "page") if not p.get(k)]
+        if p.get("term") and p["term"] not in ids:
+            bad.append(f"{p['file']}: нет термина с id {p['term']}")
+        if not OPEN_LICENSES.match(p.get("license", "")):
+            bad.append(f"{p['file']}: лицензия «{p.get('license')}» не из открытых")
+        if not p.get("page", "").startswith("https://"):
+            bad.append(f"{p['file']}: нет ссылки на источник")
+    for code, tiles in info.get("groups", {}).items():
+        if code not in codes:
+            bad.append(f"группы {code} нет в дереве")
+        bad += [f"группа {code}: снимок {t['file']} не описан" for t in tiles if t["file"] not in names]
+    if bad:
+        sys.exit("Сайт не собран, ошибки в " + index + ":\n  " + "\n  ".join(bad))
+    return [os.path.join(store, n) for n in names]
+
+
 def redirect_html(slug, title):
     t = escape(title)
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8">'
@@ -96,7 +140,7 @@ def main():
         if slug in used:
             sys.exit(f"Две темы с одинаковым адресом «{slug}»: впишите разный \"slug\" в их дерево.json.")
         used.add(slug)
-        items.append((name, folder, tree, slug, data.get("title", name)))
+        items.append((name, folder, tree, slug, data.get("title", name), photo_files(folder, data)))
 
     subprocess.run(["cargo", "test", "--quiet"], cwd=SITE, check=True)
     subprocess.run(["trunk", "build", "--release"], cwd=SITE, check=True)
@@ -106,7 +150,7 @@ def main():
         shutil.rmtree(DOCS)
     shutil.copytree(dist, DOCS, ignore=shutil.ignore_patterns(".stage", ".trunk-lock"))
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
-    for name, folder, tree, slug, title in items:
+    for name, folder, tree, slug, title, photos in items:
         out = os.path.join(DOCS, slug)
         os.makedirs(out)
         cheat, cards_pdf = ensure_pdfs(folder, tree)
@@ -114,16 +158,11 @@ def main():
         shutil.copyfile(cards_pdf, os.path.join(out, "kartochki.pdf"))
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(redirect_html(slug, title))
-        pics = os.path.join(folder, "картинки")
-        n = 0
-        if os.path.isdir(pics):
-            svgs = sorted(f for f in os.listdir(pics) if f.endswith(".svg"))
-            if svgs:
-                os.makedirs(os.path.join(out, "pics"))
-            for f in svgs:
-                shutil.copyfile(os.path.join(pics, f), os.path.join(out, "pics", f))
-            n = len(svgs)
-        print(f"тема «{name}» → #/{slug}  (PDF{f', картинок: {n}' if n else ''}: docs/{slug}/)")
+        if photos:
+            os.makedirs(os.path.join(out, "pics"))
+        for p in photos:
+            shutil.copyfile(p, os.path.join(out, "pics", os.path.basename(p)))
+        print(f"тема «{name}» → #/{slug}  (PDF{f', снимков: {len(photos)}' if photos else ''}: docs/{slug}/)")
     print(f"Готово: {DOCS}  (тем: {len(items)})")
 
 

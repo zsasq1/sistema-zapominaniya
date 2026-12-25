@@ -1,0 +1,150 @@
+{
+ "photos": [
+  {
+   "file": "gram.webp",
+   "term": "gram",
+   "what": "Фиолетовые кокки и розовые палочки",
+   "alt": "Мазок по Граму: гроздья фиолетовых шаровидных кокков и рядом розово-красные палочки на светлом фоне.",
+   "shown": "Staphylococcus aureus + Escherichia coli, Gram stain",
+   "exact": true,
+   "author": "Y tambe",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_01.jpg"
+  },
+  {
+   "file": "ziehl.webp",
+   "term": "ziehl",
+   "what": "Красные палочки на синем фоне",
+   "alt": "Окраска по Цилю–Нильсену: тонкие, слегка изогнутые красные палочки на голубовато-синем фоне.",
+   "shown": "Mycobacterium tuberculosis, Ziehl–Neelsen stain",
+   "exact": true,
+   "author": "CDC / Dr. George P. Kubica",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mycobacterium_tuberculosis_Ziehl-Neelsen_stain_02.jpg"
+  },
+  {
+   "file": "burri.webp",
+   "term": "burri",
+   "what": "Светлые капсулы на тёмном фоне туши",
+   "alt": "Препарат с тушью: круглые дрожжевые клетки в широких светлых капсулах на тёмном, почти чёрном фоне.",
+   "shown": "Cryptococcus neoformans (дрожжевой гриб), India ink – только тушь, без фуксина",
+   "exact": false,
+   "author": "CDC",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=14391"
+  },
+  {
+   "file": "flagella.webp",
+   "term": "flagella",
+   "what": "Красные палочки с волнистыми жгутиками",
+   "alt": "Окраска жгутиков: несколько красных палочек, от каждой отходят тонкие волнистые лиловые жгутики, фон светлый.",
+   "shown": "Bacillus brevis, Leifson flagella stain",
+   "exact": false,
+   "author": "CDC",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=26753"
+  },
+  {
+   "file": "morozov.webp",
+   "term": "morozov",
+   "what": "Чёрные извитые спирохеты на жёлтом фоне",
+   "alt": "Серебрение ткани: множество чёрно-коричневых тонких извитых спирохет среди жёлтых клеток.",
+   "shown": "Treponema pallidum, modified Steiner silver stain (ткань яичка кролика)",
+   "exact": false,
+   "author": "CDC / Dr. Edwin P. Ewing, Jr.",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=836"
+  },
+  {
+   "file": "zdrodovsky.webp",
+   "term": "zdrodovsky",
+   "what": "Красные риккетсии у синих ядер клеток",
+   "alt": "Скопления мелких красных риккетсий в голубовато-сиреневой цитоплазме рядом с крупными синими ядрами клеток.",
+   "shown": "Rickettsia prowazekii, Macchiavello stain (мазок желточного мешка)",
+   "exact": false,
+   "author": "CDC / Cornelius B. Philip, NIAID, Rocky Mountain Laboratory",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=19028"
+  },
+  {
+   "file": "giemsa.webp",
+   "term": "giemsa",
+   "what": "Плазмодий: ядро красно-фиолетовое",
+   "alt": "Мазок крови: внутри серого эритроцита малярийный плазмодий с голубой цитоплазмой и красно-фиолетовым ядром.",
+   "shown": "Plasmodium vivax, молодой трофозоит, Giemsa stain, тонкий мазок",
+   "exact": true,
+   "author": "Chavatte JM, Tan SB, Snounou G, Lin RT",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Microphotographs_of_Plasmodium_vivax_in_Giemsa-stained_thin_blood_films.jpg"
+  },
+  {
+   "file": "loeffler.webp",
+   "term": "loeffler",
+   "what": "Все бактерии синие",
+   "alt": "Простая окраска метиленовым синим: скопления синих палочек на бледно-сиреневом фоне.",
+   "shown": "Corynebacterium minutissimum, methylene blue stain",
+   "exact": true,
+   "author": "CDC / Dr. Lucille K. Georg",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=21834"
+  },
+  {
+   "file": "pfeiffer.webp",
+   "term": "pfeiffer",
+   "what": "Все бактерии красные",
+   "alt": "Простая окраска фуксином: множество мелких красных палочек на бледно-розовом фоне.",
+   "shown": "Bacteroides variabilis, carbol-fuchsin stain",
+   "exact": true,
+   "author": "CDC / Dr. Lillian V. Holdeman",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=29057"
+  },
+  {
+   "file": "burri-2.webp",
+   "term": "burri",
+   "what": "Палочка в светлой капсуле на фоне туши",
+   "alt": "Препарат с тушью: одна палочковидная бактерия в светлой капсуле на буро-сером зернистом фоне, сама клетка не окрашена.",
+   "shown": "Bacillus anthracis, India ink capsule stain – только тушь, без фуксина",
+   "exact": false,
+   "author": "CDC / Larry Stauffer, Oregon State Public Health Laboratory",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Bacillus_anthracis_Indian_Ink_capsule_stain.tif"
+  },
+  {
+   "file": "giemsa-2.webp",
+   "term": "giemsa",
+   "what": "Трипаносомы с тёмными ядрами и жгутиками",
+   "alt": "Мазок крови: сиренево-фиолетовые изогнутые трипаносомы с тёмными ядрами, волнистым краем и жгутиками.",
+   "shown": "Trypanosoma evansi, Giemsa stain, кровь собаки",
+   "exact": true,
+   "author": "Rjeibi MR, Ben Hamida T, Dalgatova Z, Mahjoub T, Rejeb A, Dridi W, Gharbi M",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Parasite140104-fig2_Surra_(Trypanosoma_evansi_infection)_in_a_Tunisian_dog.png"
+  }
+ ],
+ "groups": {
+  "root": [
+   {
+    "file": "ziehl.webp",
+    "label": "греют"
+   },
+   {
+    "file": "gram.webp",
+    "label": "не греют"
+   }
+  ],
+  "2": [
+   {
+    "file": "gram.webp",
+    "label": "докрашивают"
+   },
+   {
+    "file": "giemsa.webp",
+    "label": "один раз"
+   }
+  ]
+ }
+}

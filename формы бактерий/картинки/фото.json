@@ -1,0 +1,246 @@
+{
+ "photos": [
+  {
+   "file": "diplokokki-pnevmo.webp",
+   "term": "diplokokki",
+   "what": "Пневмококк: пары, вытянутые ланцетом",
+   "alt": "Фиолетовые овальные и вытянутые клетки, многие лежат парами, концами друг к другу, на светлом фоне",
+   "shown": "Streptococcus pneumoniae",
+   "exact": true,
+   "author": "CDC / Arnold Kaufman",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_of_Streptococcus_pneumoniae.jpg"
+  },
+  {
+   "file": "diplokokki-gono.webp",
+   "term": "diplokokki",
+   "what": "Гонококк: пары внутри лейкоцита",
+   "alt": "Мазок по Граму: пары розовых бобовидных кокков внутри лейкоцита вокруг его ядра",
+   "shown": "Neisseria gonorrhoeae",
+   "exact": true,
+   "author": "Dr Graham Beards",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Neisseria_gonorrhoeae_diplococci_inside_a_neutrophil.jpg"
+  },
+  {
+   "file": "tetrakokki.webp",
+   "term": "tetrakokki",
+   "what": "Шарики квадратиками по четыре",
+   "alt": "Мазок: тёмно-фиолетовые шарики собраны квадратиками по четыре, фон светлый.",
+   "shown": "Micrococcus luteus",
+   "exact": true,
+   "author": "Josef Reischig",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Eubacteria_(259_00F)_Micrococcus_luteus_bacteria.jpg",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "stafilokokki.webp",
+   "term": "stafilokokki",
+   "what": "Шарики кучками, как виноград",
+   "alt": "Фиолетовые шаровидные клетки, собранные в неправильные скопления, похожие на гроздья винограда, на светлом фоне",
+   "shown": "Staphylococcus aureus",
+   "exact": true,
+   "author": "Dr. Sahay",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:S._aureus.jpg"
+  },
+  {
+   "file": "streptokokki.webp",
+   "term": "streptokokki",
+   "what": "Шарики цепочками",
+   "alt": "Сине-фиолетовые шаровидные клетки, выстроенные в короткие и длинные изогнутые цепочки на белом фоне",
+   "shown": "Streptococcus pyogenes",
+   "exact": true,
+   "author": "Gary E. Kaiser, Ph.D.",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_of_Streptococcus_pyogenes.jpg"
+  },
+  {
+   "file": "klostridii-tetani.webp",
+   "term": "klostridii",
+   "what": "Столбняк: спора на конце шире палочки",
+   "alt": "Окрашенный мазок Clostridium tetani: тёмные тонкие палочки с круглыми красноватыми спорами на концах",
+   "shown": "Clostridium tetani",
+   "exact": true,
+   "author": "CDC (PHIL 6372)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Clostridium_tetani.jpg"
+  },
+  {
+   "file": "klostridii-bot.webp",
+   "term": "klostridii",
+   "what": "Ботулизм: палочка раздута спорой",
+   "alt": "Мазок по Граму: сине-фиолетовые палочки Clostridium botulinum, ближе к одному концу вздутие со светло-розовой спорой",
+   "shown": "Clostridium botulinum, тип A",
+   "exact": true,
+   "author": "CDC / Dr. George Lombard (PHIL 2131)",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=2131"
+  },
+  {
+   "file": "bacilly.webp",
+   "term": "bacilly",
+   "what": "Споры зелёные, не шире палочек",
+   "alt": "Мазок: розовые палочки и зелёные овальные споры примерно той же ширины.",
+   "shown": "Bacillus subtilis, малахитовый зелёный и сафранин",
+   "exact": true,
+   "author": "Panzer VI-II",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Stained_Bacillus_subtilis.jpg",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "file": "streptobacilly.webp",
+   "term": "streptobacilly",
+   "what": "Сибирская язва: палочки цепочками",
+   "alt": "Мазок по Граму: фиолетовые палочки Bacillus anthracis соединены концами в длинные цепочки",
+   "shown": "Bacillus anthracis",
+   "exact": true,
+   "author": "CDC (PHIL 2226)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Bacillus_anthracis_Gram.jpg"
+  },
+  {
+   "file": "kokkobakterii.webp",
+   "term": "kokkobakterii",
+   "what": "Бруцеллы: палочки, почти шарики",
+   "alt": "Мазок по Граму: мелкие розовые коккобактерии поодиночке и кучками на светлом фоне",
+   "shown": "Brucella suis",
+   "exact": true,
+   "author": "CDC / Dr. W.A. Clark",
+   "license": "Public domain",
+   "page": "https://phil.cdc.gov/Details.aspx?pid=19255"
+  },
+  {
+   "file": "monobakterii.webp",
+   "term": "monobakterii",
+   "what": "Кишечная палочка: лежат как попало",
+   "alt": "Мазок по Граму: множество коротких розовых палочек на светлом фоне",
+   "shown": "Escherichia coli",
+   "exact": true,
+   "author": "Dr Graham Beards",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Escherichia_coli_Gram_Stain.jpg"
+  },
+  {
+   "file": "treponemy.webp",
+   "term": "treponemy",
+   "what": "Тонкие нити с мелкими завитками",
+   "alt": "Тёмное поле: две тонкие светящиеся извитые нити на чёрном фоне.",
+   "shown": "Treponema pallidum",
+   "exact": true,
+   "author": "CDC / C.W. Hubbard (PHIL 2335)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Treponema_pallidum_cropped.png"
+  },
+  {
+   "file": "borrelii.webp",
+   "term": "borrelii",
+   "what": "Длинные волнистые нити между эритроцитами",
+   "alt": "Мазок крови: между круглыми эритроцитами лежат длинные волнистые нити боррелий.",
+   "shown": "Borrelia hermsii (возвратный тиф), кровь мыши",
+   "exact": true,
+   "author": "Schwan TG, Policastro PF, Miller Z, Thompson RL, Damrow T, Keirans JE",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:PMC3016790_03-0280-F1.png",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "file": "leptospiry.webp",
+   "term": "leptospiry",
+   "what": "Частые мелкие завитки, как верёвка",
+   "alt": "Электронный микроскоп: переплетённые нити, скрученные как верёвка; цвет добавлен в источнике.",
+   "shown": "Leptospira sp., электронный микроскоп, цвета условные",
+   "exact": true,
+   "author": "CDC / Rob Weyant (PHIL 138)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Leptospira_scanning_micrograph.jpg"
+  },
+  {
+   "file": "vibriony.webp",
+   "term": "vibriony",
+   "what": "Клетка-запятая с одним жгутиком",
+   "alt": "Электронный микроскоп: одна тёмная клетка, изогнутая запятой, с длинным жгутиком.",
+   "shown": "Vibrio cholerae, электронный микроскоп",
+   "exact": true,
+   "author": "Tom Kirn, Ron Taylor, Louisa Howard (Dartmouth)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Vibrio_cholerae.jpg"
+  },
+  {
+   "file": "kampilobakterii.webp",
+   "term": "kampilobakterii",
+   "what": "Тонкие изогнутые палочки, как чайки",
+   "alt": "Мазок по Граму: тонкие розовые палочки, изогнутые дугой и буквой S.",
+   "shown": "Campylobacter jejuni",
+   "exact": true,
+   "author": "Nathaniel Yankey",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_Stained_C._Jejuni_Image.jpg",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "spirilly.webp",
+   "term": "spirilly",
+   "what": "Крупные витки, как штопор",
+   "alt": "Микроскоп: толстые тёмно-синие клетки, закрученные крупными витками, как штопор.",
+   "shown": "Spirillum",
+   "exact": true,
+   "author": "Wolframm Adlassnig",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Spirillen.jpg"
+  }
+ ],
+ "groups": {
+  "root": [
+   {
+    "file": "stafilokokki.webp",
+    "label": "шарики"
+   },
+   {
+    "file": "streptobacilly.webp",
+    "label": "палочки"
+   },
+   {
+    "file": "spirilly.webp",
+    "label": "завитки"
+   }
+  ],
+  "1": [
+   {
+    "file": "tetrakokki.webp",
+    "label": "по счёту: здесь по 4"
+   },
+   {
+    "file": "streptokokki.webp",
+    "label": "без счёта: цепочка"
+   }
+  ],
+  "2": [
+   {
+    "file": "klostridii-bot.webp",
+    "label": "да: спора внутри"
+   },
+   {
+    "file": "monobakterii.webp",
+    "label": "нет спор"
+   }
+  ],
+  "3": [
+   {
+    "file": "treponemy.webp",
+    "label": "да: тонкая нить"
+   },
+   {
+    "file": "spirilly.webp",
+    "label": "нет: толстый штопор"
+   }
+  ]
+ }
+}

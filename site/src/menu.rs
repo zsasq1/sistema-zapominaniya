@@ -75,6 +75,8 @@ pub fn Menu(slug: Memo<String>, mode: Memo<Mode>) -> impl IntoView {
         if is_open {
             list.set(items(&slug.get_untracked(), mode.get_untracked()));
             if !node.open() {
+                // браузер мог закрыть окно сам, без нашего движения
+                let _ = node.remove_attribute("data-open");
                 let _ = node.show_modal();
                 let _ = node.focus();
             }
@@ -133,6 +135,8 @@ pub fn Menu(slug: Memo<String>, mode: Memo<Mode>) -> impl IntoView {
             tabindex="-1"
             on:cancel=move |ev: web_sys::Event| { ev.prevent_default(); close(); }
             on:close=move |_| close()
+            // клавиши ответов под открытым меню не срабатывают
+            on:keydown=move |ev| ev.stop_propagation()
         >
             <div class="veil" on:click=move |_| close()></div>
             <span class="bloom" aria-hidden="true"></span>

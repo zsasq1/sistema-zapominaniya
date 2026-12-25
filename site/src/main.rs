@@ -3,7 +3,7 @@
 //! Каждая тема — дерево из 2–3 групп на уровень. Карта раскрывается слева направо:
 //! нажатие на группу открывает её ветки справа, у конечной группы справа появляются термины.
 //! Режимы: «Учить» (занятие собирается само, learn.rs), «Карта», «Вспомнить», «Карточки»,
-//! а у тем с типами препаратов ещё «Разбор» и «Тест». Сроки повторений считает memory.rs, меню — menu.rs.
+//! а у тем с типами препаратов ещё «Разбор» и «Тест». Сроки повторений считает memory.rs, меню — menu.rs, фотографии — photo.rs.
 //! Данные вшиваются при сборке: build.rs читает все `<тема>/дерево.json`.
 
 use leptos::prelude::*;
@@ -16,7 +16,9 @@ use std::sync::OnceLock;
 mod learn;
 mod memory;
 mod menu;
+mod photo;
 use memory::{Grade, Memory};
+use photo::{group_shots, term_shots, Photo, Photos};
 
 // ---------- данные из дерево.json ----------
 
@@ -24,15 +26,9 @@ use memory::{Grade, Memory};
 struct RawTopic {
     folder: String,
     data: RawData,
-    /// картинки-образы: код узла → файл и подпись
+    /// настоящие фотографии: <тема>/картинки/фото.json
     #[serde(default)]
-    pics: HashMap<String, Pic>,
-}
-
-#[derive(Deserialize)]
-struct Pic {
-    file: String,
-    alt: String,
+    photos: Photos,
 }
 
 #[derive(Deserialize)]
@@ -104,6 +100,9 @@ struct RawElement {
     def: Option<String>,
     cls: Option<String>,
     ch: Option<Ch>,
+    /// методика по шагам (реактивы и время), в правильном порядке
+    #[serde(default)]
+    steps: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -152,6 +151,7 @@ struct El {
     def: String,
     cls: String,
     ch: Ch,
+    steps: Vec<String>,
 }
 
 impl El {
@@ -203,7 +203,7 @@ struct Topic {
     els: Vec<El>,
     idx: HashMap<String, usize>,
     trees: Vec<TreeView>,
-    pics: HashMap<String, Pic>,
+    photos: Photos,
     classes: BTreeMap<String, Class>,
     /// препараты, у которых есть тип, — для «Характеристики» и «Теста»
     with_cls: Vec<usize>,
@@ -216,10 +216,6 @@ impl Topic {
     /// тема разбирается по алгоритму из 5 пунктов
     fn has_char(&self) -> bool {
         !self.with_cls.is_empty()
-    }
-    /// картинка группы: (адрес, подпись); файлы лежат на сайте в <slug>/pics/
-    fn pic(&self, code: &str) -> Option<(String, String)> {
-        self.pics.get(code).map(|p| (format!("{}/pics/{}.svg", self.slug, p.file), p.alt.clone()))
     }
 }
 
@@ -337,6 +333,7 @@ fn build(raw: RawTopic) -> Topic {
             def: e.def.unwrap_or_default(),
             cls: e.cls.unwrap_or_default(),
             ch: e.ch.unwrap_or_default(),
+            steps: e.steps,
         })
         .collect();
     let with_cls = els.iter().enumerate().filter(|(_, e)| d.classes.contains_key(&e.cls)).map(|(i, _)| i).collect();
@@ -357,7 +354,7 @@ fn build(raw: RawTopic) -> Topic {
         els,
         idx,
         trees,
-        pics: raw.pics,
+        photos: raw.photos,
         classes: d.classes,
         with_cls,
     }
@@ -536,6 +533,16 @@ fn reduced_motion() -> bool {
         .is_some_and(|m| m.matches())
 }
 
+/// Клавиши сейчас не для карточек: зажат модификатор, автоповтор или открыто окно (меню, снимок).
+/// Проверяем само окно, а не фокус: он мог остаться на странице.
+fn keys_busy(ev: &web_sys::KeyboardEvent) -> bool {
+    ev.ctrl_key()
+        || ev.meta_key()
+        || ev.alt_key()
+        || ev.repeat()
+        || document().query_selector("dialog[open]").ok().flatten().is_some()
+}
+
 /// После перехода на другую тему фокус — на заголовок (для чтения с экрана и клавиатуры).
 fn focus_heading() {
     focus_on(".phead h1");
@@ -644,6 +651,7 @@ fn App() -> impl IntoView {
         s
     });
     provide_context(menu::MenuState(RwSignal::new(false)));
+    provide_context(photo::PhotoState(RwSignal::new(None)));
     let page = move || {
         let s = slug.get();
         match topics().iter().find(|t| !s.is_empty() && t.slug == s) {
@@ -660,6 +668,7 @@ fn App() -> impl IntoView {
     view! {
         {page}
         <menu::Menu slug=slug mode=mode />
+        <photo::PhotoDialog />
     }
 }
 
@@ -1026,7 +1035,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
     let tag = format!("{}{}", prefix(&form), code);
     let rule = if leaf { None } else { rule_text(node) };
     let image = node.image.clone();
-    let pic = topic.pic(&code);
+    let shots: Vec<(&'static Photo, String)> = topic.photos.group(&code, node);
     let cls = node.cls.as_ref().and_then(|k| topic.classes.get(k));
     let weak = leaf.then(|| {
         let ids: Vec<String> = node.items.iter().map(sval).collect();
@@ -1042,7 +1051,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
         })
     });
     let class = format!("node {}{}", if leaf { "leaf" } else { "inner" }, if root { " root" } else { "" });
-    let ncol = if pic.is_some() { "ncol has-pic" } else { "ncol" };
+    let ncol = if !shots.is_empty() { "ncol has-pic" } else { "ncol" };
     let card = view! {
         <button class=class class:open=move || is_open.get() on:click=toggle aria-expanded=move || is_open.get().to_string()>
             <span class="head">
@@ -1100,7 +1109,7 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
             view! {
                 <div class="mnemo">
                     <p class="mn-h">{icon(I_BULB)} "Как запомнить"</p>
-                    {pic.clone().map(|(src, alt)| pic_view(src, alt))}
+                    {(!shots.is_empty()).then(|| group_shots(topic, shots.clone()))}
                     <p class="mn-img">{img}</p>
                 </div>
             }
@@ -1109,15 +1118,6 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
     };
     let cls_view = move || is_open.get().then(|| cls.map(class_card)).flatten();
     view! { <div class="row"><div class=ncol>{card}{mnemo}{cls_view}</div>{kids}</div> }.into_any()
-}
-
-/// поясняющая картинка; место под неё занято заранее (aspect-ratio), поэтому раскрытие не прыгает
-fn pic_view(src: String, alt: String) -> impl IntoView {
-    view! {
-        <figure class="pic">
-            <img src=src alt=alt.clone() title=alt width="320" height="200" loading="lazy" decoding="async"/>
-        </figure>
-    }
 }
 
 fn kids_view(ctx: Ctx, node: &'static Node, code: &str) -> AnyView {
@@ -1250,6 +1250,8 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
                             } else {
                                 (!el.def.is_empty()).then(|| view! { <div class="def">{el.def.clone()}</div> }.into_any())
                             }}
+                            {steps_view(el)}
+                            {term_shots(topic, &el.id)}
                         }
                     })
                 }}
@@ -1516,7 +1518,7 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
     };
     // клавиши: пробел — открыть пункт / дальше, ← не знал, → знал
     let keys = window_event_listener(leptos::ev::keydown, move |ev| {
-        if full.get_untracked() || ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+        if full.get_untracked() || keys_busy(&ev) {
             return;
         }
         let on_control = ev
@@ -1897,7 +1899,7 @@ fn Quiz(ctx: Ctx) -> impl IntoView {
     let retry = move || round.set(QuizRound::new(topic, &ctx.errors.get_untracked()));
 
     let keys = window_event_listener(leptos::ev::keydown, move |ev| {
-        if ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+        if keys_busy(&ev) {
             return;
         }
         let status = round.with_untracked(|r| {
@@ -2013,12 +2015,25 @@ fn Quiz(ctx: Ctx) -> impl IntoView {
     view! { <div class="cards quiz study">{content}</div> }
 }
 
-/// Место термина в дереве и мнемоника его группы — под ответом.
+/// Методика по шагам: реактивы и время по порядку.
+fn steps_view(el: &'static El) -> Option<AnyView> {
+    (!el.steps.is_empty()).then(|| {
+        view! {
+            <ol class="steps" aria-label="Порядок">
+                {el.steps.iter().enumerate().map(|(n, s)| view! { <li><span class="step-n" aria-hidden="true">{n + 1}</span><span>{s.clone()}</span></li> }).collect_view()}
+            </ol>
+        }
+        .into_any()
+    })
+}
+
+/// Методика, снимки термина, его место в дереве и мнемоника группы — под ответом.
 fn answer_tail(topic: &'static Topic, tv: &'static TreeView, el: &'static El) -> Option<AnyView> {
     let p = tv.paths.get(&el.id)?;
-    let pic = topic.pic(&p.code);
     Some(
         view! {
+            {steps_view(el)}
+            {term_shots(topic, &el.id)}
             <p class="flash-path">
                 <span class="tag">{format!("{}{}", prefix(&tv.form), p.code)}</span>
                 " "
@@ -2034,7 +2049,6 @@ fn answer_tail(topic: &'static Topic, tv: &'static TreeView, el: &'static El) ->
                         </p>
                     }
                 })}
-                {pic.map(|(src, alt)| pic_view(src, alt))}
                 {(!p.image.is_empty()).then(|| view! { <p class="mn-img">{p.image.clone()}</p> })}
             </div>
         }
@@ -2061,7 +2075,7 @@ fn Cards(ctx: Ctx) -> impl IntoView {
     };
     // клавиши: пробел — показать ответ, ← / 1 — не знал, → / 2 — знал
     let keys = window_event_listener(leptos::ev::keydown, move |ev| {
-        if ev.ctrl_key() || ev.meta_key() || ev.alt_key() || ev.repeat() {
+        if keys_busy(&ev) {
             return;
         }
         let on_control = ev
