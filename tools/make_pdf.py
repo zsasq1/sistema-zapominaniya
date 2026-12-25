@@ -277,7 +277,7 @@ def cards(data, flats, characteristics):
                     "color": EOSIN, "back": back})
         if len(e.get("steps") or []) >= 3:  # в двух шагах порядок очевиден
             text = "".join(f"<div><b>{i}.</b> {escape(s)}</div>" for i, s in enumerate(e["steps"], 1))
-            prompt = f"<span {small}>Реактивы по порядку?</span>"
+            prompt = f"<span {small}>Шаги по порядку?</span>"
             out.append({"front": fit(escape(front_text), len(front_text), 19, 60) + prompt, "color": EOSIN,
                         "back": fit(f'<div style="text-align:left">{text}</div>', sum(map(len, e["steps"])) + 20 * len(e["steps"]), 11, 170)})
     for form in forms:

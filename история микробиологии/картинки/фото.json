@@ -1,0 +1,274 @@
+{
+ "photos": [
+  {
+   "file": "p-imm.webp",
+   "term": "p-imm",
+   "what": "Нейтрофил глотает палочки сибирской язвы",
+   "alt": "Электронный микроскоп: жёлтая клетка с выростами захватывает длинные оранжевые палочки; цвет условный.",
+   "shown": "нейтрофил и Bacillus anthracis, электронный микроскоп, цвета условные",
+   "exact": true,
+   "author": "Volker Brinkmann",
+   "license": "CC BY 2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Neutrophil_with_anthrax_copy.jpg",
+   "license_url": "https://creativecommons.org/licenses/by/2.5"
+  },
+  {
+   "file": "v-filtr.webp",
+   "term": "v-filtr",
+   "what": "Лист табака, больной мозаикой",
+   "alt": "Лист табака с пятнами: светлые и тёмно-зелёные участки чередуются, как мозаика.",
+   "shown": "лист табака с признаками вируса табачной мозаики",
+   "exact": true,
+   "author": "R.J. Reynolds Tobacco Company Slide Set",
+   "license": "CC BY 3.0 us",
+   "page": "https://commons.wikimedia.org/wiki/File:Tobacco_mosaic_virus_symptoms_tobacco.jpg",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/us/deed.en"
+  },
+  {
+   "file": "v-krist.webp",
+   "term": "v-krist",
+   "what": "Частицы вируса табачной мозаики",
+   "alt": "Электронный микроскоп: прямые длинные палочки вируса на жёлтом фоне.",
+   "shown": "частицы вируса табачной мозаики в электронном микроскопе; сам кристалл Стэнли не сфотографирован здесь",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:TobaccoMosaicVirus.jpg"
+  },
+  {
+   "file": "v-obrat.webp",
+   "term": "v-obrat",
+   "what": "ВИЧ: вирус с обратной транскриптазой",
+   "alt": "Электронный микроскоп: круглые частицы с тёмной сердцевиной лежат тесно рядом.",
+   "shown": "ВИЧ-1; сам фермент открыли в 1970 году на онковирусах птиц и мышей",
+   "exact": false,
+   "author": "CDC / Dr. Edwin P. Ewing, Jr.",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=948"
+  },
+  {
+   "file": "koh.webp",
+   "term": "koh",
+   "what": "Роберт Кох, около 1900 года",
+   "alt": "Чёрно-белый портрет: пожилой человек в круглых очках, с бородой, голова опирается на руку.",
+   "shown": "Robert Koch",
+   "exact": true,
+   "author": "Wilhelm Fechner",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Robert_Koch.jpg"
+  },
+  {
+   "file": "erlih.webp",
+   "term": "erlih",
+   "what": "Пауль Эрлих",
+   "alt": "Чёрно-белый портрет: пожилой человек в очках, с короткой белой бородой.",
+   "shown": "Paul Ehrlich",
+   "exact": true,
+   "author": "Harris & Ewing",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Paul_Ehrlich_1915.jpg"
+  },
+  {
+   "file": "fleming.webp",
+   "term": "fleming",
+   "what": "Александр Флеминг в лаборатории, 1943",
+   "alt": "Цветная фотография: седой человек в белом халате и галстуке-бабочке за лабораторным столом с пробирками.",
+   "shown": "Alexander Fleming",
+   "exact": true,
+   "author": "Imperial War Museums, официальный фотограф",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Synthetic_Production_of_Penicillin_TR1468.jpg"
+  },
+  {
+   "file": "levenguk.webp",
+   "term": "levenguk",
+   "what": "Антони ван Левенгук, картина Верколье",
+   "alt": "Старинная картина: человек в длинном парике и коричневом халате сидит у стола.",
+   "shown": "Antonie van Leeuwenhoek, портрет маслом",
+   "exact": true,
+   "author": "Ян Верколье, Рейксмюсеум",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Anthonie_van_Leeuwenhoek_(1632-1723)._Natuurkundige_te_Delft_Rijksmuseum_SK-A-957.jpeg"
+  },
+  {
+   "file": "dzhenner.webp",
+   "term": "dzhenner",
+   "what": "Эдуард Дженнер, старинная картина",
+   "alt": "Портрет маслом: человек со светлыми волосами до плеч, белый шейный платок, тёмный сюртук.",
+   "shown": "Edward Jenner, портрет маслом",
+   "exact": true,
+   "author": "Wellcome Collection",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Edward_Jenner._Oil_painting._Wellcome_V0023503.jpg",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "paster.webp",
+   "term": "paster",
+   "what": "Луи Пастер, фотография Надара",
+   "alt": "Чёрно-белый портрет: мужчина с короткой седеющей бородой в тёмном сюртуке и бабочке.",
+   "shown": "Louis Pasteur",
+   "exact": true,
+   "author": "Paul Nadar",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Louis_Pasteur,_foto_av_Paul_Nadar,_Crisco_edit.jpg"
+  },
+  {
+   "file": "lister.webp",
+   "term": "lister",
+   "what": "Джозеф Листер, 1902 год",
+   "alt": "Чёрно-белый портрет: пожилой человек с белыми бакенбардами, тёмный костюм и бабочка.",
+   "shown": "Joseph Lister",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joseph_Lister_1902.jpg"
+  },
+  {
+   "file": "derell.webp",
+   "term": "derell",
+   "what": "Феликс д’Эррель, около 1905 года",
+   "alt": "Чёрно-белый портрет: мужчина с тёмной бородой и длинными усами.",
+   "shown": "Félix d’Hérelle",
+   "exact": true,
+   "author": "Институт Пастера, фотослужба",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:F%C3%A9lix_d'H%C3%A9relle.jpg"
+  },
+  {
+   "file": "ivanovsky.webp",
+   "term": "ivanovsky",
+   "what": "Дмитрий Ивановский",
+   "alt": "Чёрно-белый портрет: мужчина с тёмной бородой, волосы зачёсаны набок, галстук-бабочка.",
+   "shown": "Дмитрий Иосифович Ивановский",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Dmitry_Iosifovich_Ivanovsky.jpg"
+  },
+  {
+   "file": "vinogradsky.webp",
+   "term": "vinogradsky",
+   "what": "Сергей Виноградский",
+   "alt": "Чёрно-белый портрет: мужчина с усами и маленькой бородкой, тёмный костюм.",
+   "shown": "Сергей Николаевич Виноградский",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Sergey_Nikolaevich_Vinogradsky.jpg"
+  },
+  {
+   "file": "gabrichevsky.webp",
+   "term": "gabrichevsky",
+   "what": "Георгий Габричевский",
+   "alt": "Старая фотография в овале: мужчина в очках, с усами и бородкой.",
+   "shown": "Георгий Норбертович Габричевский",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Gabrichevskiy_GN.jpg"
+  },
+  {
+   "file": "zabolotny.webp",
+   "term": "zabolotny",
+   "what": "Даниил Заболотный",
+   "alt": "Чёрно-белый портрет: пожилой человек с седой бородой, щека опирается на руку.",
+   "shown": "Даниил Кириллович Заболотный",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%B1%D0%BE%D0%BB%D0%BE%D1%82%D0%BD%D0%B8%D0%B9_%D0%94%D0%B0%D0%BD%D0%B8%D0%BB%D0%BE.jpg"
+  },
+  {
+   "file": "zilber.webp",
+   "term": "zilber",
+   "what": "Лев Зильбер, 1962 год",
+   "alt": "Чёрно-белая фотография: улыбающийся человек в очках с толстой тёмной оправой.",
+   "shown": "Лев Александрович Зильбер",
+   "exact": true,
+   "author": "А. Лесс / Главархив Москвы, mos.ru",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lev_Zilber.jpg",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "mechnikov.webp",
+   "term": "mechnikov",
+   "what": "Илья Мечников за микроскопом",
+   "alt": "Чёрно-белая фотография: пожилой человек с белой бородой, перед ним микроскоп.",
+   "shown": "Илья Ильич Мечников",
+   "exact": true,
+   "author": "Bain News Service / Библиотека Конгресса США",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Elie_Metchnikoff_-_Between_ca._1910_and_ca._1915_-_LOC.jpg"
+  },
+  {
+   "file": "gamaleya.webp",
+   "term": "gamaleya",
+   "what": "Николай Гамалея в молодости",
+   "alt": "Старая фотография: молодой мужчина в пенсне, с бородкой.",
+   "shown": "Николай Фёдорович Гамалея",
+   "exact": true,
+   "author": "автор неизвестен",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%B0%D0%BC%D0%B0%D0%BB%D0%B5%D1%8F_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B9_%D0%A4%D1%91%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B8%D1%87.jpg"
+  },
+  {
+   "file": "ermolyeva.webp",
+   "term": "ermolyeva",
+   "what": "Зинаида Ермольева, портрет с открытки",
+   "alt": "Цветной портрет с почтовой открытки: женщина с тёмными волосами в белом халате.",
+   "shown": "З. В. Ермольева, рисованный портрет с почтовой открытки 2023 года; свободной фотографии в архивах нет",
+   "exact": true,
+   "author": "R. Komsa",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Zinaida_Ermoleva_2023_postcard_of_Russia_cr1.jpg"
+  }
+ ],
+ "groups": {
+  "root": [
+   {
+    "file": "p-imm.webp",
+    "label": "этапы"
+   },
+   {
+    "file": "koh.webp",
+    "label": "зарубежные"
+   },
+   {
+    "file": "mechnikov.webp",
+    "label": "отечественные"
+   }
+  ],
+  "1": [
+   {
+    "file": "p-imm.webp",
+    "label": "вся наука"
+   },
+   {
+    "file": "v-krist.webp",
+    "label": "вирусы"
+   }
+  ],
+  "2": [
+   {
+    "file": "koh.webp",
+    "label": "с премией"
+   },
+   {
+    "file": "paster.webp",
+    "label": "без премии"
+   }
+  ],
+  "3": [
+   {
+    "file": "ivanovsky.webp",
+    "label": "на «-й»"
+   },
+   {
+    "file": "mechnikov.webp",
+    "label": "остальные"
+   }
+  ]
+ }
+}

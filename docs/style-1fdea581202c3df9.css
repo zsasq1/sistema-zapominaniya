@@ -486,6 +486,18 @@ html:has(#menu[open]) #menu-button { opacity: 0; }
 .opt.right .ic { color: var(--green); }
 .opt.wrong .ic { color: var(--red); }
 .quiz-explain summary { display: flex; align-items: center; gap: 6px; min-height: 36px; color: var(--blue-text); }
+.ans { margin-top: 6px; border-top: 0.5px solid var(--sep); }
+.ans summary { min-height: 44px; font-size: 15px; font-weight: 600; }
+.ans-q { color: var(--text-2); font-size: 13px; font-weight: 400; }
+.ans .char > li:first-child { border-top: 0; }
+.term .ans .char, .about .pt-text { font-size: 14px; line-height: 1.45; }
+/* длинный текст не должен растягивать колонку карты: ширину задаёт min-width */
+.about { width: 0; min-width: max(100%, 292px); padding: 0 14px 12px; border: 0; border-radius: 14px; background: var(--surface); }
+.about[open] { min-width: max(100%, min(380px, 100vw - 48px)); }
+.about:not([open]) { padding-bottom: 0; }
+/* карточка раскрывается до ширины текста, иначе линия к веткам отрывается от неё */
+.ncol:has(> .about[open]) > .node { width: 100%; max-width: none; }
+.about .src { margin-top: 8px; font-size: 13px; }
 .quiz-explain summary .ic { transition: transform var(--t-ui) var(--ease-out); }
 .quiz-finish { min-height: 200px; align-content: center; text-align: center; }
 .quiz-total { margin: 0; color: var(--text-2); }

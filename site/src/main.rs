@@ -44,6 +44,16 @@ struct RawData {
     /// типы препаратов для «Алгоритма характеристики»: общее для всей группы
     #[serde(default)]
     classes: BTreeMap<String, Class>,
+    /// план устного ответа: названия пунктов; сами ответы — в поле ans у терминов
+    #[serde(default)]
+    plan: Vec<String>,
+}
+
+/// Источник: название и адрес.
+#[derive(Deserialize)]
+struct Link {
+    name: String,
+    url: String,
 }
 
 /// Карточка типа (класса): то, что учится один раз на всю группу —
@@ -106,6 +116,13 @@ struct RawElement {
     /// Почему так получается: механизм одной-двумя фразами.
     #[serde(default)]
     why: String,
+    /// устный ответ по плану темы (plan), пункт за пунктом
+    #[serde(default)]
+    ans: Vec<String>,
+    /// номер экзаменационного вопроса
+    q: Option<String>,
+    #[serde(default)]
+    srcs: Vec<Link>,
 }
 
 #[derive(Deserialize)]
@@ -125,12 +142,22 @@ struct Formula {
 }
 
 #[derive(Deserialize)]
+struct About {
+    q: String,
+    text: String,
+    #[serde(default)]
+    srcs: Vec<Link>,
+}
+
+#[derive(Deserialize)]
 struct Node {
     label: Option<String>,
     rule: Option<Value>,
     anchor: Option<String>,
     image: Option<String>,
     note: Option<String>,
+    /// общая характеристика группы: отдельный вопрос экзамена
+    about: Option<About>,
     #[serde(default)]
     items: Vec<Value>,
     #[serde(default)]
@@ -156,6 +183,9 @@ struct El {
     ch: Ch,
     steps: Vec<String>,
     why: String,
+    ans: Vec<String>,
+    q: String,
+    srcs: Vec<Link>,
 }
 
 impl El {
@@ -209,17 +239,23 @@ struct Topic {
     trees: Vec<TreeView>,
     photos: Photos,
     classes: BTreeMap<String, Class>,
-    /// препараты, у которых есть тип, — для «Характеристики» и «Теста»
+    /// термины с разбором по пунктам: препараты с типом или термины с устным ответом
     with_cls: Vec<usize>,
+    /// названия пунктов разбора, первый — «Название»
+    points: Vec<String>,
 }
 
 impl Topic {
     fn class_of(&self, el: &El) -> Option<&Class> {
         self.classes.get(&el.cls)
     }
-    /// тема разбирается по алгоритму из 5 пунктов
+    /// тема разбирается по пунктам
     fn has_char(&self) -> bool {
         !self.with_cls.is_empty()
+    }
+    /// «Тест» составлен только для типов препаратов
+    fn has_quiz(&self) -> bool {
+        self.has_char() && !self.classes.is_empty()
     }
 }
 
@@ -339,9 +375,17 @@ fn build(raw: RawTopic) -> Topic {
             ch: e.ch.unwrap_or_default(),
             steps: e.steps,
             why: e.why,
+            ans: e.ans,
+            q: e.q.unwrap_or_default(),
+            srcs: e.srcs,
         })
         .collect();
-    let with_cls = els.iter().enumerate().filter(|(_, e)| d.classes.contains_key(&e.cls)).map(|(i, _)| i).collect();
+    let with_cls = els.iter().enumerate().filter(|(_, e)| d.classes.contains_key(&e.cls) || !e.ans.is_empty()).map(|(i, _)| i).collect();
+    let points = if d.plan.is_empty() {
+        POINTS.map(String::from).to_vec()
+    } else {
+        std::iter::once(POINTS[0].to_string()).chain(d.plan).collect()
+    };
     let idx = els.iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
     let trees = d
         .trees
@@ -362,6 +406,7 @@ fn build(raw: RawTopic) -> Topic {
         photos: raw.photos,
         classes: d.classes,
         with_cls,
+        points,
     }
 }
 
@@ -490,7 +535,9 @@ enum Mode {
 fn topic_modes(t: &Topic) -> Vec<(Mode, &'static str, &'static [&'static str])> {
     let mut m = vec![(Mode::Learn, "Учить", I_SPARK), (Mode::Map, "Карта", I_MAP), (Mode::Recall, "Вспомнить", I_EYE_OFF), (Mode::Cards, "Карточки", I_LAYERS)];
     if t.has_char() {
-        m.push((Mode::Char, "Разбор", I_CLIPBOARD));
+        m.push((Mode::Char, if t.has_quiz() { "Разбор" } else { "Ответ" }, I_CLIPBOARD));
+    }
+    if t.has_quiz() {
         m.push((Mode::Quiz, "Тест", I_LIST_CHECKS));
     }
     m
@@ -880,7 +927,7 @@ fn TopicPage(topic: &'static Topic, mode: Memo<Mode>) -> impl IntoView {
     let screen = Memo::new(move |_| match mode.get() {
         Mode::Cards => 1,
         Mode::Char if topic.has_char() => 2,
-        Mode::Quiz if topic.has_char() => 3,
+        Mode::Quiz if topic.has_quiz() => 3,
         Mode::Learn => 4,
         _ => 0,
     });
@@ -1122,7 +1169,22 @@ fn branch(ctx: Ctx, node: &'static Node, code: String) -> AnyView {
         )
     };
     let cls_view = move || is_open.get().then(|| cls.map(class_card)).flatten();
-    view! { <div class="row"><div class=ncol>{card}{mnemo}{cls_view}</div>{kids}</div> }.into_any()
+    // общая характеристика называет термины, поэтому видна только на карте; режим — тоже через Memo узла
+    let on_map = Memo::new(move |_| ctx.mode.get() == Mode::Map);
+    let about = move || {
+        (is_open.get() && on_map.get()).then(|| {
+            node.about.as_ref().map(|a| {
+                view! {
+                    <details class="quiz-explain ans about">
+                        <summary>"Общая характеристика" <span class="ans-q">{format!("вопрос {}", a.q)}</span> {icon(I_DOWN)}</summary>
+                        {point_text(&a.text)}
+                        <p class="src">{a.srcs.iter().map(|l| view! { <a href=l.url.as_str() target="_blank" rel="noopener noreferrer">{l.name.as_str()}</a> }).collect_view()}</p>
+                    </details>
+                }
+            })
+        })
+    };
+    view! { <div class="row"><div class=ncol>{card}{mnemo}{cls_view}{about}</div>{kids}</div> }.into_any()
 }
 
 fn kids_view(ctx: Ctx, node: &'static Node, code: &str) -> AnyView {
@@ -1258,6 +1320,7 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
                             {steps_view(el)}
                             {why_view(el)}
                             {term_shots(topic, &el.id)}
+                            {answer_view(topic, el)}
                         }
                     })
                 }}
@@ -1360,6 +1423,9 @@ fn source_view(source: &'static str) -> Option<AnyView> {
 }
 
 fn point_body(topic: &'static Topic, el: &'static El, n: usize) -> Option<AnyView> {
+    if !el.ans.is_empty() && n > 0 {
+        return el.ans.get(n - 1).map(|a| point_text(a).into_any());
+    }
     let c = topic.class_of(el)?;
     Some(match n {
         0 => view! { {point_text(el.display_name("rus"))} {name_detail(el, "rus")} }.into_any(),
@@ -1375,16 +1441,21 @@ fn point_body(topic: &'static Topic, el: &'static El, n: usize) -> Option<AnyVie
     })
 }
 
+/// Номер пункта на экране. В «Разборе» первый пункт — название, в устном ответе название не считается.
+fn point_no(topic: &Topic, n: usize) -> usize {
+    if topic.has_quiz() { n + 1 } else { n }
+}
+
 fn char_view(topic: &'static Topic, el: &'static El, start: usize) -> AnyView {
     view! {
-        <ol class="char" start={start + 1}>
-            {(start..POINTS.len())
+        <ol class="char" start=point_no(topic, start)>
+            {(start..topic.points.len())
                 .filter_map(|n| {
                     point_body(topic, el, n).map(|b| {
                         view! {
                             <li>
-                                <span class="pt-n" aria-hidden="true">{n + 1}</span>
-                                <div class="pt-c"><p class="pt-h">{POINTS[n]}</p>{b}</div>
+                                <span class="pt-n" aria-hidden="true">{point_no(topic, n)}</span>
+                                <div class="pt-c"><p class="pt-h">{topic.points[n].as_str()}</p>{b}</div>
                             </li>
                         }
                     })
@@ -1392,8 +1463,36 @@ fn char_view(topic: &'static Topic, el: &'static El, start: usize) -> AnyView {
                 .collect_view()}
         </ol>
         {source_view(&el.ch.src)}
+        {links_view(el)}
     }
     .into_any()
+}
+
+/// Источники ответа ссылками и номер вопроса.
+fn links_view(el: &'static El) -> Option<AnyView> {
+    (!el.srcs.is_empty()).then(|| {
+        view! {
+            <p class="src">
+                <span>{if el.srcs.len() == 1 { "Источник" } else { "Источники" }}</span>
+                {el.srcs.iter().map(|l| view! { <a href=l.url.as_str() target="_blank" rel="noopener noreferrer">{l.name.as_str()}</a> }).collect_view()}
+            </p>
+        }
+        .into_any()
+    })
+}
+
+/// Устный ответ по плану: свёрнут, чтобы не заслонять главное.
+fn answer_view(topic: &'static Topic, el: &'static El) -> Option<AnyView> {
+    (!el.ans.is_empty()).then(|| {
+        let q = (!el.q.is_empty()).then(|| view! { <span class="ans-q">{format!("вопрос {}", el.q)}</span> });
+        view! {
+            <details class="quiz-explain ans">
+                <summary>"Ответ по плану" {q} {icon(I_DOWN)}</summary>
+                {char_view(topic, el, 1)}
+            </details>
+        }
+        .into_any()
+    })
 }
 
 /// «Характеристика группы» под карточкой узла на карте.
@@ -1498,6 +1597,9 @@ fn score_view(right: RwSignal<u32>, wrong: RwSignal<u32>, weak: Memo<usize>) -> 
 #[component]
 fn Analyze(ctx: Ctx) -> impl IntoView {
     let topic = ctx.topic;
+    // пунктов без названия
+    let len = topic.points.len() - 1;
+    let oral = !topic.has_quiz();
     let cur = RwSignal::new(pick_char(topic, &ctx.errors.get_untracked(), None));
     // сколько пунктов (из 4: назначение…применение) открыто и какие отметки стоят
     let opened = RwSignal::new(0usize);
@@ -1506,7 +1608,7 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
     let right = RwSignal::new(0u32);
     let wrong = RwSignal::new(0u32);
     let weak = Memo::new(move |_| ctx.errors.with(|e| e.len()));
-    let reveal = move || opened.update(|n| *n = (*n + 1).min(4));
+    let reveal = move || opened.update(|n| *n = (*n + 1).min(len));
     let judge = move |k: bool| {
         if marks.with_untracked(|m| m.len()) < opened.get_untracked() {
             marks.update(|m| m.push(k));
@@ -1535,7 +1637,7 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
         let k = ev.key();
         if k == " " && !on_control {
             ev.prevent_default();
-            if m == 4 { next() } else if o == m { reveal() }
+            if m == len { next() } else if o == m { reveal() }
         } else if o > m && (k == "ArrowLeft" || k == "1") {
             ev.prevent_default();
             judge(false);
@@ -1553,23 +1655,23 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
         let show_full = full.get();
         view! {
             <div class="flash-face">
-                <p class="flash-kind">"1 · Название"</p>
+                <p class="flash-kind">{if el.q.is_empty() { "1 · Название".to_string() } else { format!("Вопрос {}", el.q) }}</p>
                 <h2 class="flash-q">{el.display_name("rus")}</h2>
                 {name_detail(el, "rus")}
             </div>
             {if show_full {
                 char_view(topic, el, 1)
             } else {
-                view! { <ol class="pts" start="2">
-                {(1..5)
+                view! { <ol class="pts" start=point_no(topic, 1)>
+                {(1..=len)
                     .map(|n| {
                         let shown = n <= o;
                         let st = ms.get(n - 1).copied();
                         view! {
                             <li class="pt" class:shown=shown class:ok=st == Some(true) class:no=st == Some(false) class:next=n == o + 1 && ms.len() == o>
                                 <p class="pt-head">
-                                    <span class="pt-n" aria-hidden="true">{n + 1}</span>
-                                    <span class="pt-h">{POINTS[n]}</span>
+                                    <span class="pt-n" aria-hidden="true">{point_no(topic, n)}</span>
+                                    <span class="pt-h">{topic.points[n].as_str()}</span>
                                     {st.map(|k| view! { <span class=if k { "st got" } else { "st missed" }>{icon(if k { I_CHECK } else { I_X })}</span> })}
                                 </p>
                                 {shown.then(|| view! { <div class="pt-body">{point_body(topic, el, n)}</div> })}
@@ -1578,18 +1680,18 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
                     })
                     .collect_view()}
                 </ol>
-                {(o == 4).then(|| source_view(&el.ch.src)).flatten()}
+                {(o == len).then(|| view! { {source_view(&el.ch.src)} {links_view(el)} })}
                 }.into_any()
             }}
         }
     };
     let actions = move || {
         let (o, m) = (opened.get(), marks.with(|m| m.len()));
-        if m == 4 {
+        if m == len {
             let ok = marks.with(|m| m.iter().filter(|k| **k).count());
             view! {
-                <p class="result" aria-live="polite">{format!("Вспомнили {ok} из 4")}</p>
-                <button class="btn primary" on:click=move |_| next()>"Следующий препарат" {icon(I_NEXT)}</button>
+                <p class="result" aria-live="polite">{format!("Вспомнили {ok} из {len}")}</p>
+                <button class="btn primary" on:click=move |_| next()>{if oral { "Следующий вопрос" } else { "Следующий препарат" }} {icon(I_NEXT)}</button>
             }
             .into_any()
         } else if o > m {
@@ -1599,19 +1701,19 @@ fn Analyze(ctx: Ctx) -> impl IntoView {
             }
             .into_any()
         } else {
-            view! { <button class="btn primary" on:click=move |_| reveal()>{icon(I_EYE)} {format!("Показать: {}", POINTS[o + 1])}</button> }.into_any()
+            view! { <button class="btn primary" on:click=move |_| reveal()>{icon(I_EYE)} {format!("Показать: {}", topic.points[o + 1])}</button> }.into_any()
         }
     };
     view! {
         <div class="cards analyze study">
             <div class="cards-top">
-                <p class="cards-lead">"Вспомните пункт, откройте его и отметьте, знали ли."</p>
+                <p class="cards-lead">{if oral { "Расскажите пункт вслух, как на экзамене, потом откройте его и сверьтесь." } else { "Вспомните пункт, откройте его и отметьте, знали ли." }}</p>
                 {score_view(right, wrong, weak)}
             </div>
             <div class="flash">{list}</div>
             {move || (!full.get()).then(|| view! { <div class="flash-actions study-actions">{actions}</div> })}
             <button class="link analyze-toggle" aria-expanded=move || full.get().to_string() on:click=move |_| full.update(|b| *b = !*b)>
-                {move || if full.get() { "Вернуться к поэтапному разбору" } else { "Показать весь разбор" }}
+                {move || if full.get() { { if oral { "Вернуться к ответу по пунктам" } else { "Вернуться к поэтапному разбору" } } } else { { if oral { "Показать весь ответ" } else { "Показать весь разбор" } } }}
             </button>
             {move || (!full.get()).then(|| view! { <p class="keys">"Пробел — показать пункт · ← не знал · → знал"</p> })}
         </div>
@@ -2046,6 +2148,7 @@ fn answer_tail(topic: &'static Topic, tv: &'static TreeView, el: &'static El) ->
             {steps_view(el)}
             {why_view(el)}
             {term_shots(topic, &el.id)}
+            {answer_view(topic, el)}
             <p class="flash-path">
                 <span class="tag">{format!("{}{}", prefix(&tv.form), p.code)}</span>
                 " "

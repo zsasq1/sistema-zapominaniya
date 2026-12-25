@@ -1,0 +1,110 @@
+{
+ "photos": [
+  {
+   "file": "mazok.webp",
+   "term": "mazok",
+   "what": "Окрашенный мазок: кокки и палочки",
+   "alt": "Мазок по Граму: гроздья фиолетовых шаровидных кокков и рядом розово-красные палочки на светлом фоне.",
+   "shown": "Staphylococcus aureus + Escherichia coli, Gram stain",
+   "exact": true,
+   "author": "Y tambe",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gram_stain_01.jpg"
+  },
+  {
+   "file": "razdavl.webp",
+   "term": "razdavl",
+   "what": "Живые клетки в капле под стеклом",
+   "alt": "Неокрашенный препарат: крупные клетки эпителия и мелкие округлые трихомонады на сером фоне.",
+   "shown": "Trichomonas vaginalis, нативный препарат",
+   "exact": true,
+   "author": "CDC / Joe Miller, 1975",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=14500"
+  },
+  {
+   "file": "svetlo.webp",
+   "term": "svetlo",
+   "what": "Окрашенный мазок в светлом поле",
+   "alt": "Окраска по Цилю–Нильсену: тонкие, слегка изогнутые красные палочки на голубовато-синем фоне.",
+   "shown": "Mycobacterium tuberculosis, Ziehl–Neelsen stain",
+   "exact": true,
+   "author": "CDC / Dr. George P. Kubica",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mycobacterium_tuberculosis_Ziehl-Neelsen_stain_02.jpg"
+  },
+  {
+   "file": "temno.webp",
+   "term": "temno",
+   "what": "Бледная трепонема светится на чёрном",
+   "alt": "Тёмное поле: две тонкие светящиеся извитые нити на чёрном фоне.",
+   "shown": "Treponema pallidum",
+   "exact": true,
+   "author": "CDC / C.W. Hubbard (PHIL 2335)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Treponema_pallidum_cropped.png"
+  },
+  {
+   "file": "faza.webp",
+   "term": "faza",
+   "what": "Живые дрожжи, вокруг клеток ореол",
+   "alt": "Фазовый контраст: овальные дрожжевые клетки со светлой каймой на сером фоне.",
+   "shown": "Saccharomyces cerevisiae, фазовый контраст, ×100",
+   "exact": true,
+   "author": "Pilarbini",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Saccharomyces_cerevisiae_100x_phase-contrast_microscopy.jpg",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "lumin.webp",
+   "term": "lumin",
+   "what": "Бактерии и жгутики светятся",
+   "alt": "Светящиеся палочки с длинными извитыми жгутиками со всех сторон на тёмно-зелёном фоне",
+   "shown": "Salmonella Typhi (Salmonella enterica subsp. enterica)",
+   "exact": true,
+   "author": "CDC / Berenice M. Thomason",
+   "license": "Public domain",
+   "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=28224"
+  },
+  {
+   "file": "pem.webp",
+   "term": "pem",
+   "what": "Плоская тень клетки, виден жгутик",
+   "alt": "Электронный микроскоп: одна тёмная клетка, изогнутая запятой, с длинным жгутиком.",
+   "shown": "Vibrio cholerae, электронный микроскоп",
+   "exact": true,
+   "author": "Tom Kirn, Ron Taylor, Louisa Howard (Dartmouth)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Vibrio_cholerae.jpg"
+  },
+  {
+   "file": "sem.webp",
+   "term": "sem",
+   "what": "Объёмные завитки лептоспир",
+   "alt": "Электронный микроскоп: переплетённые нити, скрученные как верёвка; цвет добавлен в источнике.",
+   "shown": "Leptospira sp., электронный микроскоп, цвета условные",
+   "exact": true,
+   "author": "CDC / Rob Weyant (PHIL 138)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Leptospira_scanning_micrograph.jpg"
+  }
+ ],
+ "groups": {
+  "root": [
+   {
+    "file": "mazok.webp",
+    "label": "препарат"
+   },
+   {
+    "file": "temno.webp",
+    "label": "со светом"
+   },
+   {
+    "file": "sem.webp",
+    "label": "без света"
+   }
+  ]
+ }
+}

@@ -1090,6 +1090,32 @@ mod tests {
         topics().iter().find(|t| t.slug == "vozbuditeli-zadachnik").unwrap()
     }
 
+    /// Устный ответ: у каждого термина темы с планом есть текст на каждый пункт, номер вопроса и источники.
+    #[test]
+    fn oral_answers_follow_the_plan() {
+        let oral: Vec<_> = topics().iter().filter(|t| t.els.iter().any(|e| !e.ans.is_empty())).collect();
+        assert!(oral.iter().any(|t| t.slug == "istoriya") && oral.iter().any(|t| t.slug == "mikroskopiya"));
+        for t in oral {
+            assert!(t.has_char() && !t.has_quiz(), "{}: «Ответ» без «Теста»", t.slug);
+            for e in &t.els {
+                assert_eq!(e.ans.len() + 1, t.points.len(), "{}: пунктов в ответе не столько, сколько в плане", e.id);
+                assert!(e.ans.iter().all(|a| !a.trim().is_empty()), "{}: пустой пункт", e.id);
+                assert!(!e.q.is_empty() && !e.srcs.is_empty(), "{}: нет вопроса или источника", e.id);
+                assert!(e.srcs.iter().all(|l| l.url.starts_with("http") && !l.name.is_empty()), "{}: плохая ссылка", e.id);
+            }
+        }
+    }
+
+    /// Описание — главный вопрос о термине: оно есть у всех и не называет ответ.
+    #[test]
+    fn new_topics_can_be_asked_by_description() {
+        for t in topics().iter().filter(|t| ["istoriya", "mikroskopiya"].contains(&t.slug.as_str())) {
+            for (i, e) in t.els.iter().enumerate() {
+                assert!(def_works(t, "rus", i), "{}: описание выдаёт название", e.id);
+            }
+        }
+    }
+
     /// Ученик занимается 90 дней и ошибается в каждом пятом ответе: выучить нужно всё, без завалов и поломок.
     #[test]
     fn ninety_days_cover_every_term() {
