@@ -1141,7 +1141,7 @@ mod tests {
     #[test]
     fn methods_are_practised_step_by_step() {
         let t = topics().iter().find(|t| t.slug == "okraski").unwrap();
-        assert!(t.els.iter().all(|e| !e.steps.is_empty()));
+        assert!(t.els.iter().all(|e| !e.steps.is_empty() && !e.why.is_empty()));
         let mut mem = Memory::default();
         let mut asked = HashMap::<usize, usize>::new();
         for day in 0..90 {

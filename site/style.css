@@ -313,6 +313,10 @@ html:has(#menu[open]) #menu-button { opacity: 0; }
 .step-n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fill); color: var(--text-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .flash-a .steps li { font-size: 16px; }
 .flash-a .step-n { width: 23px; height: 23px; font-size: 13px; }
+.why-so { margin: 6px 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.why-so b { color: var(--text); font-weight: 600; }
+.flash-a .why-so { font-size: 16px; }
+.term .why-so { animation: drop 220ms var(--ease-out) both; }
 .term .steps { animation: drop 220ms var(--ease-out) both; }
 /* ---------- снимки ----------
    Плитка → нажатие → снимок вылетает из неё к середине экрана по дуге (photo.rs), закрытие быстрее.
@@ -590,7 +594,7 @@ html:has(#menu[open]) #menu-button { opacity: 0; }
   .kids > .row, .topic, .cascade > * { animation-delay: 0ms !important; }
   #menu .unfold, #menu .unfold > *, #menu .bloom { translate: none; scale: none; filter: none; }
   #menu .unfold, #menu .unfold > *, #menu .bloom, #menu .bars i { transition-duration: 1ms !important; transition-delay: 0ms !important; }
-  .term .shots, .term .steps { animation-name: fade; }
+  .term .shots, .term .steps, .term .why-so { animation-name: fade; }
   .shot:active, #photo .ph-move, #photo .ph-frame, #photo .ph-cap { transform: none; translate: none; scale: none; filter: none; }
   .arc.leave-ok, .arc.leave-no, .arc.leave-ok .arc-in, .arc.leave-no .arc-in { translate: none; filter: none; }
   .btn:active, .node:active, .term-btn:active, .tbtn:active, .judge button:active, .hint-btn:active { transform: none; }

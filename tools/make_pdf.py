@@ -75,7 +75,8 @@ def steps_line(element):
     if not steps:
         return ""
     text = " ".join(f"<b>{i})</b>&nbsp;{escape(s)}." for i, s in enumerate(steps, 1))
-    return f'<div class="steps">{escape(element.get("def", ""))}<br>{text}</div>'
+    why = f'<br><i>Почему так: {escape(element["why"])}</i>' if element.get("why") else ""
+    return f'<div class="steps">{escape(element.get("def", ""))}<br>{text}{why}</div>'
 
 
 def cheat_html(data, flats):
@@ -143,6 +144,11 @@ ul {{ margin: 0.5mm 0 0; padding-left: 4mm; }}
 .algorithm ol {{ display: flex; flex-wrap: wrap; column-gap: 6mm; margin: 1mm 0 0; padding-left: 4mm; }}
 .algorithm li {{ margin-right: 2mm; }}
 .algorithm + .sub {{ margin-top: 1mm; }}
+.dense {{ font-size: 8pt; line-height: 1.22; }}
+.dense .steps {{ font-size: 7.4pt; line-height: 1.2; margin-bottom: 0.6mm; }}
+.dense .node {{ margin-bottom: 1.1mm; }}
+.dense .node.leaf {{ break-inside: auto; }} .dense li {{ break-inside: avoid; }}
+.dense h2 {{ margin: 2mm 0 1mm; }} .dense .sub {{ margin-bottom: 2mm; }}
 .with-characteristics .tree {{ line-height: 1.23; }}
 .with-characteristics .node {{ margin-bottom: 1.3mm; }}
 """
@@ -153,7 +159,9 @@ ul {{ margin: 0.5mm 0 0; padding-left: 4mm; }}
         points = "".join(f"<li>{point}</li>" for point in POINTS)
         algorithm = (f'<div class="algorithm"><b>Порядок ответа о препарате</b>'
                      f'<ol>{points}</ol></div>')
-    body_class = ' class="with-characteristics"' if algorithm else ""
+    # механизмы («Почему так») удлиняют шпаргалку: чуть мельче, чтобы осталась на одном листе
+    dense = any(e.get("why") for e in data["elements"])
+    body_class = ' class="with-characteristics"' if algorithm else ' class="dense"' if dense else ""
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>{escape(data.get("title", ""))}</title>'
             f'<style>{css}</style></head><body{body_class}><h1>{escape(data.get("title", ""))}</h1>'
             f'<p class="sub">{n} {M.plural(n, "термин", "термина", "терминов")} · каждый термин ровно в одной группе, '

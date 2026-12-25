@@ -103,6 +103,9 @@ struct RawElement {
     /// методика по шагам (реактивы и время), в правильном порядке
     #[serde(default)]
     steps: Vec<String>,
+    /// Почему так получается: механизм одной-двумя фразами.
+    #[serde(default)]
+    why: String,
 }
 
 #[derive(Deserialize)]
@@ -152,6 +155,7 @@ struct El {
     cls: String,
     ch: Ch,
     steps: Vec<String>,
+    why: String,
 }
 
 impl El {
@@ -334,6 +338,7 @@ fn build(raw: RawTopic) -> Topic {
             cls: e.cls.unwrap_or_default(),
             ch: e.ch.unwrap_or_default(),
             steps: e.steps,
+            why: e.why,
         })
         .collect();
     let with_cls = els.iter().enumerate().filter(|(_, e)| d.classes.contains_key(&e.cls)).map(|(i, _)| i).collect();
@@ -1251,6 +1256,7 @@ fn term_view(ctx: Ctx, i: usize) -> AnyView {
                                 (!el.def.is_empty()).then(|| view! { <div class="def">{el.def.clone()}</div> }.into_any())
                             }}
                             {steps_view(el)}
+                            {why_view(el)}
                             {term_shots(topic, &el.id)}
                         }
                     })
@@ -2027,12 +2033,18 @@ fn steps_view(el: &'static El) -> Option<AnyView> {
     })
 }
 
+/// Механизм: почему результат именно такой.
+fn why_view(el: &'static El) -> Option<AnyView> {
+    (!el.why.is_empty()).then(|| view! { <p class="why-so"><b>"Почему так. "</b>{el.why.clone()}</p> }.into_any())
+}
+
 /// Методика, снимки термина, его место в дереве и мнемоника группы — под ответом.
 fn answer_tail(topic: &'static Topic, tv: &'static TreeView, el: &'static El) -> Option<AnyView> {
     let p = tv.paths.get(&el.id)?;
     Some(
         view! {
             {steps_view(el)}
+            {why_view(el)}
             {term_shots(topic, &el.id)}
             <p class="flash-path">
                 <span class="tag">{format!("{}{}", prefix(&tv.form), p.code)}</span>
