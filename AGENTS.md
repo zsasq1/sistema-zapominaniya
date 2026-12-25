@@ -32,7 +32,7 @@ python3 tools/verify.py "<тема>/дерево.json"   # проверить д
 cd site && cargo test                            # сроки повторений и задания «Учить»
 python3 tools/build_site.py                      # проверка → PDF → cargo test → trunk build → копия в docs/
 ```
-Путь проекта заканчивается пробелом (`.../система запоминание `) — всегда брать его в кавычки.
+Папка проекта — `MemoryPalace` (до 25.12.2026 называлась «система запоминание » с пробелом на конце; на старом месте осталась скрытая ссылка). Папки тем — с русскими именами и пробелами: пути брать в кавычки.
 Инструменты (один раз): `rustup target add wasm32-unknown-unknown`, `brew install trunk binaryen`,
 `cargo install wasm-bindgen-cli --version 0.2.130 --locked`.
 
