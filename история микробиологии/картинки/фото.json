@@ -36,6 +36,18 @@
    "page": "https://commons.wikimedia.org/wiki/File:TobaccoMosaicVirus.jpg"
   },
   {
+   "file": "v-kletka.webp",
+   "term": "v-kletka",
+   "what": "Клетки человека растут на дне чашки",
+   "alt": "Фазовый контраст: многоугольные клетки группами прикреплены ко дну чашки, между ними пустые места.",
+   "shown": "культура клеток кожи человека HaCaT, без вируса",
+   "exact": false,
+   "author": "Accuratelibrarian",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HaCaT_Cells_Phase_Contrast.jpg",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
    "file": "v-obrat.webp",
    "term": "v-obrat",
    "what": "ВИЧ: вирус с обратной транскриптазой",
@@ -45,6 +57,17 @@
    "author": "CDC / Dr. Edwin P. Ewing, Jr.",
    "license": "Public domain",
    "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=948"
+  },
+  {
+   "file": "bering.webp",
+   "term": "bering",
+   "what": "Эмиль фон Беринг в кабинете, 1914 год",
+   "alt": "Чёрно-белая фотография: пожилой мужчина с седой бородой стоит у стола, за ним полки с книгами.",
+   "shown": "Emil von Behring",
+   "exact": true,
+   "author": "Waldemar Franz Hermann Titzenthaler",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Emil_von_Behring_im_M%C3%A4rz_1914._Fotografie_von_Waldemar_Titzenthaler.jpg"
   },
   {
    "file": "koh.webp",

@@ -14,7 +14,7 @@
 <script type="module">
 import init, * as bindings from './karta-6c825b5215d489ff.js';
 
-const wasm = await init({ module_or_path: './karta-fc90f7cd6570a12d_bg.wasm' });
+const wasm = await init({ module_or_path: './karta-7126e05a12e58283_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -23,7 +23,7 @@ window.wasmBindings = bindings;
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
-<link rel="modulepreload" href="./karta-6c825b5215d489ff.js" crossorigin="anonymous" integrity="sha384-k2CXEnzLkRaDVu1cO8iY7SZC6OazvOP7FBrlAuNpIn35ImPTAHwLkSmZGtXON4mX"><link rel="preload" href="./karta-fc90f7cd6570a12d_bg.wasm" crossorigin="anonymous" integrity="sha384-X3aJXHaHryKFigSceGo73ZAi99FaJUgEki3dN2bMIAi0AJvEvvqUqdzIdsz0hAtK" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="./karta-6c825b5215d489ff.js" crossorigin="anonymous" integrity="sha384-k2CXEnzLkRaDVu1cO8iY7SZC6OazvOP7FBrlAuNpIn35ImPTAHwLkSmZGtXON4mX"><link rel="preload" href="./karta-7126e05a12e58283_bg.wasm" crossorigin="anonymous" integrity="sha384-QTWLxH75U9PKf5F3hucn+R7EHHCFpRUvyvksfz9rz3L5d/TApFEW/doumX+AO9ES" as="fetch" type="application/wasm"></head>
 <body>
 <div id="boot">Загрузка</div>
 <noscript>Для сайта нужен браузер с JavaScript и WebAssembly.</noscript>

@@ -69,6 +69,18 @@
    "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=28224"
   },
   {
+   "file": "konfok.webp",
+   "term": "konfok",
+   "what": "Клетка: цвет показывает глубину слоя",
+   "alt": "Флюоресценция: нити внутри клетки окрашены в разные цвета в зависимости от глубины.",
+   "shown": "клетка остеосаркомы, актиновые нити; цвет — глубина слоя",
+   "exact": true,
+   "author": "Howard Vindin",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Depth_Coded_Phalloidin_Stained_Actin_Filaments_Cancer_Cell.png",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
    "file": "pem.webp",
    "term": "pem",
    "what": "Плоская тень клетки, виден жгутик",
@@ -89,6 +101,18 @@
    "author": "CDC / Rob Weyant (PHIL 138)",
    "license": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Leptospira_scanning_micrograph.jpg"
+  },
+  {
+   "file": "asm.webp",
+   "term": "asm",
+   "what": "Атомы углерода в графене",
+   "alt": "Чёрно-белый узор из ровных рядов светлых и тёмных пятен; масштабная линейка 0,5 нанометра.",
+   "shown": "атомы углерода в графене",
+   "exact": true,
+   "author": "AFM real",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Carbon_atoms_in_graphene.jpg",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
   }
  ],
  "groups": {
